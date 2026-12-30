@@ -56,6 +56,8 @@ async def open_practice(session: ClientSession, conversation_id: str = "") -> tu
     practice = env("MEKO_PRACTICE_DATAPACK_ID")
     if practice == env("MEKO_DATAPACK_ID"):
         raise RuntimeError("Practice and real datapack ids are the same. Stopping.")
+    if practice == env("MEKO_SHARED_DATAPACK_ID"):
+        raise RuntimeError("Test notes must never go in the shared datapack. Stopping.")
     if not conversation_id:
         conversation = await call(session, "conversation_create", {
             "agent_id": AGENT_ID, "datapack_id": practice, "title": "Phase 01 access check",
@@ -66,7 +68,7 @@ async def open_practice(session: ClientSession, conversation_id: str = "") -> tu
     listed = await call(session, "datapack_list", {"conversation_id": conversation_id})
     record = find_record(listed, practice) or {}
     name = str(record.get("datapack_name", ""))
-    if "practice" not in name.lower():
+    if "practice" not in name.lower() or "shared" in name.lower():
         raise RuntimeError(
             f"The practice datapack must have 'practice' in its name (found: {name!r}). "
             + json.dumps(listed)[:600]
