@@ -122,6 +122,12 @@ def fresh(db, log) -> None:
     print("Gemini requests used:", model.requests)
 
 
+def leaves(error: BaseException) -> list[BaseException]:
+    if isinstance(error, BaseExceptionGroup):
+        return [leaf for child in error.exceptions for leaf in leaves(child)]
+    return [error]
+
+
 def main() -> None:
     load_dotenv(ROOT / ".env")
     commands = {"prepare": prepare, "show": show, "check": check, "approve": approve,
@@ -134,7 +140,7 @@ def main() -> None:
         with psycopg.connect(need("DATABASE_URL")) as db:
             commands[args[0]](db, log, *args[1:])
     except Exception as error:
-        message = f"{type(error).__name__}: {error}"
+        message = "; ".join(f"{type(e).__name__}: {e}" for e in leaves(error))
         for name in SECRETS:
             if value := os.environ.get(name):
                 message = message.replace(value, f"<{name}>")

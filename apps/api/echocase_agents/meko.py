@@ -1,6 +1,7 @@
 """One Meko account, for one datapack, over MCP."""
 
 import json
+import uuid
 from contextlib import contextmanager
 
 import httpx2
@@ -43,9 +44,12 @@ class MekoAccount:
         if result.is_error:
             raise RuntimeError(f"{name} failed: {text}")
         try:
-            return json.loads(text)
+            reply = json.loads(text)
         except json.JSONDecodeError:
             return text
+        if isinstance(reply, dict) and reply.get("error"):
+            raise RuntimeError(f"{name} refused: {reply['error']}: {reply.get('detail', '')}")
+        return reply
 
     def use(self, name: str, **args):
         """A call inside this account's conversation and the datapack."""
@@ -53,11 +57,15 @@ class MekoAccount:
                          conversation_id=self.conversation, **args)
 
     def open(self, title: str) -> None:
-        args = {"agent_id": self.agent, "title": title}
         try:
-            made = self.call("conversation_create", datapack_id=self.datapack_id, **args)
-        except RuntimeError:
-            made = self.call("conversation_create", **args)  # a viewer may not write there
+            made = self.call("conversation_create", datapack_id=self.datapack_id,
+                             agent_id=self.agent, title=title)
+        except RuntimeError as error:
+            if "read_only_access" not in str(error):
+                raise
+            # A viewer cannot write. Meko uses this id only to group the trace.
+            self.conversation = uuid.uuid4().hex
+            return
         self.conversation = made.get("conversation_id") or made["id"]
 
     def datapack(self) -> dict:
