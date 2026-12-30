@@ -1,0 +1,13 @@
+{
+ "about": "MADE-UP DATA. Owner's addition of 31 December 2026, written before the reviewer code. A parcel that could hold the claimed item was reported lost before the refusal, yet the refusal is neither a proven mistake nor shown to be correct. The groups in history_answers.json are unchanged and no money moves.",
+ "cases": {
+  "H27": "conflict",
+  "H30": "refund",
+  "H31": "replacement",
+  "H32": "linked",
+  "H33": "refund",
+  "H34": "why the claim was refused",
+  "H35": "different reason",
+  "H37": "one parcel"
+ }
+}
