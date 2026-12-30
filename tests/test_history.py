@@ -15,12 +15,13 @@ from echocase_agents.model import FakeModel
 from echocase_agents.review import run_batch, summary
 from echocase_agents.workflow import HandoffError
 
-from tests.test_agents import URL
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = json.loads((ROOT / "fixtures/history_answers.json").read_text())
 NOTES = json.loads((ROOT / "fixtures/history_needs_person.json").read_text())["cases"]
 SHOP = "m-history"
+# Its own database, so the made-up history never mixes with the seeded orders.
+URL = "postgresql://echocase@127.0.0.1:55432/echocase_history_test?sslmode=disable"
 
 
 @pytest.fixture(scope="module")
