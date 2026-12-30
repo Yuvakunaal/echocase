@@ -3,6 +3,7 @@
 import os
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from dotenv import load_dotenv
 
@@ -33,6 +34,9 @@ def redact(text: str) -> str:
     for name in NAMES:
         if env(name) and ("KEY" in name or name == "DATABASE_URL"):
             text = text.replace(env(name), f"<{name}>")
+    password = urlsplit(env("DATABASE_URL")).password
+    for secret in {password, unquote(password or "")} - {None, ""}:
+        text = text.replace(secret, "<database password>")
     return text
 
 
