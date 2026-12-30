@@ -13,6 +13,7 @@ from echocase_domain.p03 import (
     Allocation,
     CarrierEvent,
     Case,
+    Chargeback,
     Item,
     Policy,
     Refund,
@@ -248,3 +249,18 @@ def test_amount_is_bounded_and_retries_change_nothing(paid, settled, status):
     subtracted = settled if status == "settled" else 0
     assert 0 <= result.amount_paise <= max(paid - subtracted, 0)
     assert evaluate_now(replace(case, refunds=(record,) * 3)) == result
+
+
+def test_rule3_overlapping_chargeback_holds():
+    case = priya(chargebacks=(Chargeback("CB-1", "L2", "open", at(7)),))
+    check(evaluate_now(case), Action.HOLD_RECONCILIATION, 0, 3)
+
+
+def test_owner_old_refund_is_held_when_only_part_of_the_line_is_claimed():
+    # Both units lost, one refunded, one claimed: we cannot tell if it is the refunded one.
+    case = two_keyboards(
+        events=(event("S-2", "lost"), event("S-3", "lost")), refunds=(refund(100_000),)
+    )
+    check(evaluate_now(case), Action.HOLD_RECONCILIATION, 0, 3)
+    # Claiming both is clear: one unit is still owed.
+    check(evaluate_now(replace(case, claimed_units=2)), Action.RECOMMEND_REVIEW, 100_000, 7)
