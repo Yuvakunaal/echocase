@@ -62,12 +62,12 @@ def rows(db, sql: str, *args) -> list[dict]:
     return [dict(zip(names, row, strict=True)) for row in cursor.fetchall()]
 
 
-def find_decision(db, decision_id: str) -> dict:
+def find_decision(db, decision_id: str, shops: tuple[str, ...] = SHOPS) -> dict:
     found = rows(db, "SELECT d.merchant_id, d.decision_id, d.order_id, d.line_id, d.reason_code, "
                      "d.outcome, o.status AS order_status FROM decisions d "
                      "JOIN orders o USING (merchant_id, order_id) "
                      "WHERE d.decision_id = %s AND d.merchant_id = ANY(%s)",
-                 decision_id, list(SHOPS))
+                 decision_id, list(shops))
     if not found or found[0]["outcome"] != "denied":
         raise HTTPException(404, "No such case")
     return found[0]
@@ -182,7 +182,8 @@ def lesson_view(db, lesson_id: str, version: int, role: str) -> dict:
     }
 
 
-def create_app(get_db, static_dir: Path | None = None, batch: str = "history-1") -> FastAPI:
+def create_app(get_db, static_dir: Path | None = None, batch: str = "history-1",
+               shops: tuple[str, ...] = SHOPS) -> FastAPI:
     app = FastAPI(title="EchoCase", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     sessions: dict[str, str] = {}
@@ -211,7 +212,7 @@ def create_app(get_db, static_dir: Path | None = None, batch: str = "history-1")
 
     @app.get("/v1/appeals/{decision_id}")
     def appeal(decision_id: str, user: str = Depends(signed_in), db=Depends(get_db)):
-        return case_view(db, find_decision(db, decision_id))
+        return case_view(db, find_decision(db, decision_id, shops))
 
     @app.post("/v1/reviews/{decision_id}/resolve", status_code=201)
     def resolve(decision_id: str, body: Resolve, response: Response,
@@ -219,7 +220,7 @@ def create_app(get_db, static_dir: Path | None = None, batch: str = "history-1")
         if USERS[user][0] != "reviewer":
             raise HTTPException(403, "Only a support reviewer can decide an appeal")
         with db.transaction():  # check again and record, or do neither
-            decision = find_decision(db, decision_id)
+            decision = find_decision(db, decision_id, shops)
             db.execute("SELECT 1 FROM decisions WHERE merchant_id = %s AND decision_id = %s "
                        "FOR UPDATE", (decision["merchant_id"], decision_id))
             done = rows(db, "SELECT request_key FROM appeal_reviews WHERE merchant_id = %s "

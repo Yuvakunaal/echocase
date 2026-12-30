@@ -46,14 +46,14 @@ uv run python db/seed.py
 uv run python db/fingerprint.py
 ```
 
-Run the tests (they use the separate `echocase_test` database, built first):
+## Run the tests
 
 ```bash
-DATABASE_URL="postgresql://echocase@127.0.0.1:55432/echocase_test?sslmode=disable" \
-  sh -c 'uv run alembic upgrade head && uv run python db/seed.py'
-uv run pytest
+uv run python scripts/test.py
 ```
 
+It uses separate test databases, a pretend AI and a pretend Meko. The browser tests need
+Google Chrome and are skipped without it.
 
 The fingerprint of a freshly seeded database is `2693eb4b3957a19e`.
 

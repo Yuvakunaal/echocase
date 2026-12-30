@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / ".pgdata"
 PORT = 55432
 USER = "echocase"
-DATABASES = ("echocase", "echocase_test", "echocase_history_test")
+DATABASES = ("echocase", "echocase_test", "echocase_history_test",
+             "echocase_release_test")
 
 
 def url(database: str) -> str:
