@@ -18,7 +18,6 @@ from common import ROOT, env, redact, require
 
 URL = "https://mcp.mekodata.ai/mcp"
 AGENT_ID = "echocase-phase01"
-PRACTICE_NAME = "echocase-practice"
 STATE = ROOT / ".phase01_state.json"
 SHOW = ("datapack_list", "conversation_create", "memory_add", "memory_get_all", "memory_promote")
 
@@ -36,9 +35,9 @@ async def call(session: ClientSession, name: str, args: dict) -> object:
 
 
 def find_record(data: object, record_id: str) -> dict | None:
-    """Find the object with this id or name anywhere inside a reply."""
+    """Find the object with this id anywhere inside a reply."""
     if isinstance(data, dict):
-        if record_id in (data.get("id"), data.get("datapack_id"), data.get("name")):
+        if record_id in (data.get("id"), data.get("datapack_id")):
             return data
         data = list(data.values())
     if isinstance(data, list):
@@ -53,7 +52,7 @@ async def open_practice(session: ClientSession, conversation_id: str = "") -> tu
 
     Meko wants a conversation id on its calls, so one is opened inside the practice datapack.
     """
-    practice = env("MEKO_PRACTICE_DATAPACK_ID") or PRACTICE_NAME
+    practice = env("MEKO_PRACTICE_DATAPACK_ID")
     if practice == env("MEKO_DATAPACK_ID"):
         raise RuntimeError("Practice and real datapack ids are the same. Stopping.")
     if not conversation_id:
@@ -65,18 +64,15 @@ async def open_practice(session: ClientSession, conversation_id: str = "") -> tu
             raise RuntimeError("No conversation id: " + json.dumps(conversation)[:600])
     listed = await call(session, "datapack_list", {"conversation_id": conversation_id})
     record = find_record(listed, practice) or {}
-    name = str(record.get("name", ""))
+    name = str(record.get("datapack_name", ""))
     if "practice" not in name.lower():
         raise RuntimeError(
             f"The practice datapack must have 'practice' in its name (found: {name!r}). "
             + json.dumps(listed)[:600]
         )
     real = find_record(listed, env("MEKO_DATAPACK_ID")) or {}
-    print("Name of the datapack in MEKO_DATAPACK_ID:", real.get("name", "not found"))
-    resolved = str(record.get("datapack_id") or record.get("id"))
-    if resolved in (real.get("id"), real.get("datapack_id")):
-        raise RuntimeError("Practice and real datapack are the same. Stopping.")
-    return resolved, conversation_id
+    print("Name of the datapack in MEKO_DATAPACK_ID:", real.get("datapack_name", "not found"))
+    return practice, conversation_id
 
 
 async def tools(session: ClientSession) -> None:
@@ -116,7 +112,7 @@ async def read(session: ClientSession) -> None:
 
 
 async def main(command: str) -> None:
-    require("MEKO_API_KEY")
+    require("MEKO_API_KEY", *(() if command == "tools" else ("MEKO_PRACTICE_DATAPACK_ID",)))
     headers = {
         "Authorization": f"Bearer {env('MEKO_API_KEY')}",
         "User-Agent": "meko-mcp-installer/1.0",  # Meko's docs say this is required
