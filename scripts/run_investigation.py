@@ -1,6 +1,7 @@
 """One real investigation of a seeded case with Gemini. Makes up to 6 requests.
 
 Normally 3. It does not try again after a failure.
+To continue a failed run from its last finished step: add  --resume <run id>
 """
 
 import json
@@ -30,12 +31,22 @@ def main() -> None:
     url, key = os.environ.get("DATABASE_URL"), os.environ.get("GEMINI_API_KEY")
     if not (url and key):
         sys.exit("Missing in .env: DATABASE_URL or GEMINI_API_KEY")
-    case_id, run_id = f"case-{uuid.uuid4().hex[:8]}", f"run-{uuid.uuid4().hex[:8]}"
+    resume = sys.argv[2] if sys.argv[1:2] == ["--resume"] and len(sys.argv) == 3 else None
+    if sys.argv[1:] and not resume:
+        sys.exit(__doc__)
+    case_id = f"case-{uuid.uuid4().hex[:8]}"
+    run_id = resume or f"run-{uuid.uuid4().hex[:8]}"
     model = GeminiModel(key, LIMIT)
     print("run", run_id)
     with psycopg.connect(url) as connection, postgres_saver(url) as saver:
         case = load_case(connection, "m-demo", "D-104")
         diary = PostgresDiary(connection)
+        if resume:
+            found = connection.execute(
+                "SELECT case_id FROM run_events WHERE run_id = %s LIMIT 1", (resume,)).fetchone()
+            if not found:
+                sys.exit(f"No saved run {resume}")
+            case_id = found[0]
         try:
             state = investigate_case(case, TICKET, model, diary, saver,
                                      case_id=case_id, run_id=run_id)
@@ -48,8 +59,8 @@ def main() -> None:
     shown = ("status", "decision", "investigation", "policy", "lesson", "problems", "challenge")
     print(json.dumps({k: state.get(k) for k in shown}, indent=1, ensure_ascii=False))
     print("Gemini requests used:", model.requests)
-    print("tokens in/out:", sum(c["payload"]["usage"]["in"] or 0 for c in calls), "/",
-          sum(c["payload"]["usage"]["out"] or 0 for c in calls))
+    used_in, used_out = (sum(c["payload"]["usage"][k] or 0 for c in calls) for k in ("in", "out"))
+    print("tokens in/out for the whole run:", used_in, "/", used_out)
 
 
 if __name__ == "__main__":
