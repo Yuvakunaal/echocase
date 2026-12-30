@@ -175,3 +175,56 @@ def test_the_verdict_comes_from_the_rules_not_the_ai(db, batch, case_id, says, n
     for text in never:
         assert text not in words, (case_id, text, words)
     assert "original refusal was a mistake and was right" not in words
+
+
+# Fixes the project owner asked for after reading the ten reports (31 December 2026).
+
+def report_for(db, batch, case_id) -> str:
+    return audit(db, batch, [good(("CHECK-NOW",), "Draft.") | {"statements": [
+        {"text": "Draft.", "evidence_ids": ["CHECK-NOW"]}]}], case_id)
+
+
+def cited(report: str) -> str:
+    return report.split("## Evidence cited")[1].split("## How this was produced")[0]
+
+
+def test_h03_says_what_was_refunded_and_when(db, batch):
+    report = report_for(db, batch, "H03")
+    assert "₹7,999 was refunded on 12 november 2026, after the refusal" in plain_words(report)
+    assert "`R-H03-1`" in cited(report)
+
+
+@pytest.mark.parametrize("case_id", ["H25", "H27"])
+def test_missing_evidence_names_the_next_step(db, batch, case_id):
+    words = plain_words(report_for(db, batch, case_id))
+    assert "next step: ask for more evidence" in words
+    assert "nothing is waiting" not in words
+
+
+def test_h28_separates_then_from_later(db, batch):
+    bullets = plain_words(report_for(db, batch, "H28")).splitlines()
+    then = [b for b in bullets if "at the time of the refusal there was no lost scan" in b]
+    later = [b for b in bullets if "later, on 10 november 2026" in b]
+    assert len(then) == len(later) == 1 and then != later
+    assert "reported lost" in later[0] and "reported lost" not in then[0]
+
+
+def test_h32_explains_why_no_policy_version_was_applied(db, batch):
+    report = report_for(db, batch, "H32")
+    assert "version None" not in report
+    assert "no version was applied" in report and "could not be linked to a parcel" in report
+
+
+def test_h37_reads_clearly_and_says_where_to_act(db, batch):
+    report = report_for(db, batch, "H37")
+    assert "and not counted" not in report
+    words = plain_words(report)
+    for part in ("only one parcel", "no new review is opened", "needs a person to check",
+                 "review_history.py review", "no screen"):
+        assert part in words, part
+
+
+def test_h34_uses_plain_words(db, batch):
+    words = plain_words(report_for(db, batch, "H34"))
+    assert "repeated this mistake" not in words and "a reason nobody recorded" not in words
+    assert "the reason for the refusal was not recorded" in words
