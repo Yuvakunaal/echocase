@@ -1,10 +1,10 @@
 # Phase 01 results
 
-Last updated: 30 December 2026. The Phase 01 exit test is **met**. Event registration is still to be confirmed.
+Last updated: 30 December 2026. Phase 01 is **complete**.
 
 | # | Step | Result |
 | --- | --- | --- |
-| 1 | Register for the event | Not confirmed |
+| 1 | Register for the event | Pass: registered 30 December 2026, team of one |
 | 2 | First commit, private backup | Pass |
 | 3 | Practice datapack and API key | Pass: API key works, `echocase-practice` created |
 | 4 | Gemini key with billing off | Pass: AI Studio shows "Free tier" |
