@@ -1,20 +1,38 @@
 # Phase 01 results
 
-Last updated: 30 December 2026. Phase 01 is **not finished**.
+Last updated: 30 December 2026. The Phase 01 exit test is **met**. Event registration is still to be confirmed.
 
 | # | Step | Result |
 | --- | --- | --- |
-| 1 | Register for the event | Waiting for owner |
+| 1 | Register for the event | Not confirmed |
 | 2 | First commit, private backup | Pass |
 | 3 | Practice datapack and API key | Pass: API key works, `echocase-practice` created |
-| 4 | Gemini key with billing off | Key works. Billing status and rate limits not checked |
+| 4 | Gemini key with billing off | Pass: AI Studio shows "Free tier" |
 | 5 | `.env.example` | Pass |
 | 6 | Gemini test | Pass: `gemini-3.1-flash-lite`, 33 tokens in, 28 out |
 | 7 | Connect to Meko over MCP | Pass: 49 tools listed |
 | 8 | Write and read a test note | Pass: one note saved, read back in a fresh run |
 | 9 | Inspect a trace, look for export | Pass: trace seen, JSON downloaded from the portal |
 | 10 | Sharing and publishing test | Pass: second account (Viewer) saw 0 memories before publishing and the note in Collective Memory after |
-| 11 | Record remaining quotas | Not done |
+| 11 | Record remaining quotas | Pass: see below |
+
+## Quotas on 30 December 2026
+
+| Meko (free tier) | Used | Limit |
+| --- | --- | --- |
+| Datapacks | 3 | 10 |
+| Conversation turns | 0 | 1,000 |
+| Memory adds | 1 | 10,000 |
+| Memory searches | 0 | 1,000 |
+| Knowledge base searches | 0 | 1,000 |
+| Knowledge base file storage | 0 B | 100 MB |
+| Workbench tokens | 0 | 10 million |
+
+| Gemini 3.1 Flash-Lite (free tier) | Limit |
+| --- | --- |
+| Requests per minute | 15 |
+| Input tokens per minute | 250,000 |
+| Requests per day | 500 |
 
 ## How to run
 
@@ -28,8 +46,8 @@ uv run python scripts/phase01/check_meko.py read
 ## What we learned
 
 - Meko asks for a `conversation_id` even to list or create datapacks.
-- Meko's own pages disagree on free limits (for example 500 or 1,000 memory
-  searches, 5 or 10 datapacks). Plan with the smaller number until the portal shows ours.
+- Meko's own pages disagree on free limits. The numbers below are from our
+  account's Usage page and are the ones to plan with.
 - A datapack must be given as its ID. Its name was refused ("access denied").
 - `datapack_list` returns the fields `datapack_id` and `datapack_name`.
 - Meko tool calls so far: 12 (5 of them refused). Saved: 1 note and 2
