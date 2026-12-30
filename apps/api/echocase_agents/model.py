@@ -44,7 +44,10 @@ class GeminiModel:
         self.types = types
         self.client = genai.Client(
             api_key=api_key,
-            http_options=types.HttpOptions(retry_options=types.HttpRetryOptions(attempts=1)),
+            http_options=types.HttpOptions(
+                timeout=90_000,  # milliseconds; give up instead of hanging
+                retry_options=types.HttpRetryOptions(attempts=1),
+            ),
         )
         self.limit, self.requests, self.last = limit, 0, 0.0
 
