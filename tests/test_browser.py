@@ -17,10 +17,13 @@ import psycopg
 import pytest
 import uvicorn
 from echocase_agents import lessons
+from echocase_agents.workflow import postgres_saver
 from echocase_api.app import create_app
+from echocase_api.investigations import Investigator
 from playwright.sync_api import Error, expect, sync_playwright
 
 from tests.test_api_screens import CONTENT
+from tests.test_investigate_button import replies
 from tests.test_release import URL, copy_case, prepared  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,7 +62,9 @@ def site(prepared):  # noqa: F811
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
-    app = create_app(get_db, WEB / "dist", shops=(shop,))
+    pretend = Investigator(connect=lambda: psycopg.connect(URL), saver=lambda: postgres_saver(URL),
+                           make_model=replies)
+    app = create_app(get_db, WEB / "dist", shops=(shop,), investigator=pretend)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="error"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
@@ -148,3 +153,22 @@ def test_a_lesson_owner_approves_a_lesson_with_the_keyboard_only(page, site):
     tab_to(page, "Yes, approve it")
     page.keyboard.press("Enter")
     expect(card.get_by_text("Lesson owner,")).to_be_visible()
+
+
+def test_a_reviewer_runs_an_investigation_with_the_keyboard_only(page, site):
+    address, _ = site
+    sign_in(page, address, "Support reviewer")
+    page.goto(f"{address}/#/appeals/D-104")
+    button = page.get_by_role("button", name="Run investigation")
+    button.focus()
+    page.keyboard.press("Enter")
+    dialog = page.get_by_role("alertdialog")
+    expect(dialog).to_contain_text("never more than 6")
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+    expect(page.get_by_text("Gemini requests used")).to_have_count(0)
+    page.keyboard.press("Enter")
+    tab_to(page, "Yes, run it")
+    page.keyboard.press("Enter")
+    expect(page.get_by_text("A new draft lesson passed the checks.")).to_be_visible()
+    expect(page.get_by_text("Gemini requests used: 3")).to_be_visible()

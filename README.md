@@ -31,6 +31,9 @@ no password. A decision, once recorded, cannot be edited.
 | Lesson | What was learned, its limits and tricky examples. Only the lesson owner can approve. |
 | Audit reports | Ten written records, to print (or save as PDF) or download as JSON. |
 
+On case D-104, **Run investigation** starts a new AI run. It asks first, then uses 3 Gemini
+requests (6 at most) and needs `GEMINI_API_KEY` in `.env`. The result is a new draft only.
+
 Press Cmd+K (Ctrl+K) to search. Publishing a lesson is not done from the app.
 
 ## Set up the database

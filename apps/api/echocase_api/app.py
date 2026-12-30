@@ -23,6 +23,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from db.load_case import load_case
 
+from .investigations import CASE, Investigator
+
 REPORTS = Path(__file__).resolve().parents[3] / "docs" / "reports"
 SHOPS = ("m-demo", "m-history")  # the made-up shops this demo may read
 USERS = {"reviewer": ("reviewer", "Support reviewer"), "owner": ("policy_owner", "Lesson owner")}
@@ -54,6 +56,12 @@ class LessonDecision(BaseModel):
     version: int
     content_hash: str
     approve: bool
+
+
+class Confirm(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    confirm: Literal[True]  # the reader has seen what it costs
 
 
 def rows(db, sql: str, *args) -> list[dict]:
@@ -183,7 +191,9 @@ def lesson_view(db, lesson_id: str, version: int, role: str) -> dict:
 
 
 def create_app(get_db, static_dir: Path | None = None, batch: str = "history-1",
-               shops: tuple[str, ...] = SHOPS) -> FastAPI:
+               shops: tuple[str, ...] = SHOPS,
+               investigator: Investigator | None = None) -> FastAPI:
+    investigator = investigator or Investigator(connect=None, saver=None, make_model=None)
     app = FastAPI(title="EchoCase", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     sessions: dict[str, str] = {}
@@ -213,6 +223,28 @@ def create_app(get_db, static_dir: Path | None = None, batch: str = "history-1",
     @app.get("/v1/appeals/{decision_id}")
     def appeal(decision_id: str, user: str = Depends(signed_in), db=Depends(get_db)):
         return case_view(db, find_decision(db, decision_id, shops))
+
+    def investigable(db, decision_id: str) -> str:
+        decision = find_decision(db, decision_id, shops)
+        if decision_id != CASE:
+            raise HTTPException(404, "An investigation can only be run for case D-104")
+        return decision["merchant_id"]
+
+    @app.get("/v1/appeals/{decision_id}/investigation")
+    def investigation(decision_id: str, user: str = Depends(signed_in), db=Depends(get_db)):
+        return investigator.view(db, investigable(db, decision_id))
+
+    @app.post("/v1/appeals/{decision_id}/investigation", status_code=202)
+    def investigate(decision_id: str, body: Confirm, user: str = Depends(signed_in),
+                    db=Depends(get_db)):
+        if USERS[user][0] != "reviewer":
+            raise HTTPException(403, "Only a support reviewer can run an investigation")
+        shop = investigable(db, decision_id)
+        if not investigator.make_model:
+            raise HTTPException(503, investigator.view(db, shop)["why_not"])
+        if not investigator.start(shop):
+            raise HTTPException(409, "An investigation is already running")
+        return investigator.view(db, shop)
 
     @app.post("/v1/reviews/{decision_id}/resolve", status_code=201)
     def resolve(decision_id: str, body: Resolve, response: Response,

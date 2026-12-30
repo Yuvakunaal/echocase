@@ -2,7 +2,9 @@
 
 - **All data is made up.** The counts show the system works, not how often real shops err.
 - The expected answers were written by the author of the code; the project owner checked five.
-- The app shows saved results. It does not start a new AI investigation from the screen.
+- Only case D-104 can be investigated from the screen. The other screens show saved results.
+- A run's progress is shown only while the server keeps running. Restarting it clears the screen
+  (the steps stay in the database) and there is no resume button.
 - Publishing a lesson is a command, not a button. A rejected lesson is not redrafted on screen.
 - The demo logins have no passwords. The app is meant to run on one computer only.
 - A recorded decision cannot be undone.

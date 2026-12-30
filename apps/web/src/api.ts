@@ -44,6 +44,29 @@ export type Case = Appeal & {
   version: string
 }
 
+export type Investigation = {
+  requests_normal: number
+  requests_max: number
+  why_not: string | null
+  can_start: boolean
+  run: null | {
+    run_id: string
+    state: "running" | "finished" | "failed"
+    error: string | null
+    requests_used: number
+    steps: { role: "investigator" | "policy_analyst" | "challenger" | "learning_agent"; done: boolean }[]
+    result: null | {
+      status: "drafted" | "needs_revision" | "human_review"
+      mistake: string
+      explanation: string
+      action: string
+      amount_paise: number
+      lesson: { title: string; rule: string; expires_on: string } | null
+      problems: string[]
+    }
+  }
+}
+
 export class ApiError extends Error {
   status: number
   constructor(status: number, message: string) {

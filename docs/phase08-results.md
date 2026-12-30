@@ -20,3 +20,8 @@
 
 The clean install was on the same computer, so tools and downloads were already there. A second
 person has not yet installed it or tried the two-minute test.
+
+## Run investigation button
+
+Added after the checks above. 206 tests pass with a pretend AI, including a keyboard-only run in
+Google Chrome. It has not yet been run against real Gemini from the screen.

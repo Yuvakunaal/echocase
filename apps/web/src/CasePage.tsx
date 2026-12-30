@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { day, rupees, type Case, type Parcel, type User } from "./api"
 import { Decide } from "./Decide"
+import { Investigate } from "./Investigate"
 import { advice, CaseState, ParcelStatus } from "./status"
 import { useLoad } from "./useLoad"
 
@@ -121,6 +122,7 @@ export function CasePage({ id, user, onSignedOut }: { id: string; user: User; on
               </Accordion>
             </CardContent>
           </Card>
+          {id === "D-104" && <Investigate id={id} user={user} onSignedOut={onSignedOut} />}
         </div>
         <Card id="decision" tabIndex={-1} className="scroll-mt-4">
           <CardHeader className="gap-2">
