@@ -1,0 +1,27 @@
+{
+ "note": "The lesson drafted from the made-up case D-104. Loaded as a draft: nobody has approved it on a fresh install.",
+ "lesson_id": "L-07",
+ "run_id": "run-ebded440",
+ "policy_version": 1,
+ "content": {
+  "rule": "When an order contains multiple parcels, ensure that the refund decision is determined by the status of the specific parcel associated with the claimed line item. Do not use the overall order status if the specific parcel containing the claimed item has a confirmed loss event, provided no other rules block or hold the claim.",
+  "state": "DRAFT",
+  "title": "Verify Parcel-Level Status Before Denying Delivery Claims",
+  "version": 2,
+  "exclusions": [
+   "OPEN_REPLACEMENT",
+   "CONFLICTING_EVIDENCE",
+   "PREVIOUS_SETTLEMENT",
+   "PENDING_REFUND"
+  ],
+  "expires_on": "2027-03-30",
+  "evidence_ids": [
+   "ORDER-STATUS",
+   "PARCELS",
+   "E-O-104-2-lost"
+  ],
+  "applies_to_policy": "P-03",
+  "expires_after_days": 90,
+  "requires_multiple_parcels": true
+ }
+}
