@@ -1,0 +1,143 @@
+"""Meko access checks. Writes only to the practice datapack.
+
+tools  list Meko's commands (no data is read or written)
+write  save one test note
+read   read the note back in a fresh run
+"""
+
+import asyncio
+import json
+import sys
+import uuid
+
+import httpx2
+from mcp import ClientSession
+from mcp.client.streamable_http import streamable_http_client
+
+from common import ROOT, env, redact, require
+
+URL = "https://mcp.mekodata.ai/mcp"
+AGENT_ID = "echocase-phase01"
+PRACTICE_NAME = "echocase-practice"
+STATE = ROOT / ".phase01_state.json"
+SHOW = ("datapack_list", "conversation_create", "memory_add", "memory_get_all", "memory_promote")
+
+
+async def call(session: ClientSession, name: str, args: dict) -> object:
+    print("Meko call:", name)
+    result = await session.call_tool(name, args)
+    text = "".join(getattr(part, "text", "") for part in result.content)
+    if result.is_error:
+        raise RuntimeError(f"{name} failed: {text}")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return text
+
+
+def find_record(data: object, record_id: str) -> dict | None:
+    """Find the object with this id or name anywhere inside a reply."""
+    if isinstance(data, dict):
+        if record_id in (data.get("id"), data.get("datapack_id"), data.get("name")):
+            return data
+        data = list(data.values())
+    if isinstance(data, list):
+        for item in data:
+            if found := find_record(item, record_id):
+                return found
+    return None
+
+
+async def open_practice(session: ClientSession, conversation_id: str = "") -> tuple[str, str]:
+    """Return (practice datapack id, conversation id), or stop if it could be the real one.
+
+    Meko wants a conversation id on its calls, so one is opened inside the practice datapack.
+    """
+    practice = env("MEKO_PRACTICE_DATAPACK_ID") or PRACTICE_NAME
+    if practice == env("MEKO_DATAPACK_ID"):
+        raise RuntimeError("Practice and real datapack ids are the same. Stopping.")
+    if not conversation_id:
+        conversation = await call(session, "conversation_create", {
+            "agent_id": AGENT_ID, "datapack_id": practice, "title": "Phase 01 access check",
+        })
+        conversation_id = conversation.get("conversation_id") or conversation.get("id")
+        if not conversation_id:
+            raise RuntimeError("No conversation id: " + json.dumps(conversation)[:600])
+    listed = await call(session, "datapack_list", {"conversation_id": conversation_id})
+    record = find_record(listed, practice) or {}
+    name = str(record.get("name", ""))
+    if "practice" not in name.lower():
+        raise RuntimeError(
+            f"The practice datapack must have 'practice' in its name (found: {name!r}). "
+            + json.dumps(listed)[:600]
+        )
+    real = find_record(listed, env("MEKO_DATAPACK_ID")) or {}
+    print("Name of the datapack in MEKO_DATAPACK_ID:", real.get("name", "not found"))
+    resolved = str(record.get("datapack_id") or record.get("id"))
+    if resolved in (real.get("id"), real.get("datapack_id")):
+        raise RuntimeError("Practice and real datapack are the same. Stopping.")
+    return resolved, conversation_id
+
+
+async def tools(session: ClientSession) -> None:
+    listed = (await session.list_tools()).tools
+    print(f"{len(listed)} tools:", ", ".join(tool.name for tool in listed))
+    for tool in listed:
+        if tool.name in SHOW:
+            schema = tool.input_schema
+            print(f"- {tool.name}: needs {schema.get('required', [])}, "
+                  f"accepts {list(schema.get('properties', {}))}")
+
+
+async def write(session: ClientSession) -> None:
+    datapack, conversation_id = await open_practice(session)
+    note = f"EchoCase made-up test note {uuid.uuid4().hex[:8]}: check the claimed parcel."
+    reply = await call(session, "memory_add", {
+        "text": note, "agent_id": AGENT_ID, "datapack_id": datapack,
+        "conversation_id": conversation_id,
+    })
+    STATE.write_text(json.dumps({"note": note, "conversation_id": conversation_id}))
+    print("saved:", note)
+    print("reply:", redact(json.dumps(reply))[:600])
+
+
+async def read(session: ClientSession) -> None:
+    if not STATE.exists():
+        raise RuntimeError("Nothing saved yet. Run 'write' first.")
+    state = json.loads(STATE.read_text())
+    datapack, _ = await open_practice(session, state["conversation_id"])
+    reply = await call(session, "memory_get_all", {
+        "agent_id": AGENT_ID, "datapack_id": datapack,
+        "conversation_id": state["conversation_id"],
+    })
+    if state["note"] not in json.dumps(reply, ensure_ascii=False):
+        raise RuntimeError("The saved note did not come back: " + json.dumps(reply)[:600])
+    print("PASS: the same text came back")
+
+
+async def main(command: str) -> None:
+    require("MEKO_API_KEY")
+    headers = {
+        "Authorization": f"Bearer {env('MEKO_API_KEY')}",
+        "User-Agent": "meko-mcp-installer/1.0",  # Meko's docs say this is required
+    }
+    async with httpx2.AsyncClient(headers=headers, timeout=httpx2.Timeout(30, read=300)) as http:
+        async with streamable_http_client(URL, http_client=http) as (incoming, outgoing):
+            async with ClientSession(incoming, outgoing) as session:
+                await session.initialize()
+                await {"tools": tools, "write": write, "read": read}[command](session)
+
+
+def leaves(error: BaseException) -> list[BaseException]:
+    if isinstance(error, BaseExceptionGroup):
+        return [leaf for child in error.exceptions for leaf in leaves(child)]
+    return [error]
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2 or sys.argv[1] not in ("tools", "write", "read"):
+        sys.exit(__doc__)
+    try:
+        asyncio.run(main(sys.argv[1]))
+    except Exception as error:
+        sys.exit("FAIL: " + redact("; ".join(f"{type(e).__name__}: {e}" for e in leaves(error))))

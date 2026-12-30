@@ -1,0 +1,34 @@
+# Phase 01 results
+
+Last updated: 30 December 2026. Phase 01 is **not finished**.
+
+| # | Step | Result |
+| --- | --- | --- |
+| 1 | Register for the event | Waiting for owner |
+| 2 | First commit, private backup | Pass |
+| 3 | Practice datapack and API key | API key works. Datapack `echocase-practice` not created yet |
+| 4 | Gemini key with billing off | Key works. Billing status and rate limits not checked |
+| 5 | `.env.example` | Pass |
+| 6 | Gemini test | Pass: `gemini-3.1-flash-lite`, 33 tokens in, 28 out |
+| 7 | Connect to Meko over MCP | Pass: 49 tools listed |
+| 8 | Write and read a test note | Not run (needs step 3). Offline test with a fake Meko passed |
+| 9 | Inspect a trace, look for export | Not run |
+| 10 | Sharing and publishing test | Not run (needs a second account) |
+| 11 | Record remaining quotas | Not done |
+
+## How to run
+
+```bash
+uv run python scripts/phase01/check_gemini.py
+uv run python scripts/phase01/check_meko.py tools
+uv run python scripts/phase01/check_meko.py write
+uv run python scripts/phase01/check_meko.py read
+```
+
+## What we learned
+
+- Meko asks for a `conversation_id` even to list or create datapacks.
+- Meko's own pages disagree on free limits (for example 500 or 1,000 memory
+  searches, 5 or 10 datapacks). Plan with the smaller number until the portal shows ours.
+- Meko tool calls so far: 3, all refused for a missing `conversation_id`.
+  No searches, no notes saved.
