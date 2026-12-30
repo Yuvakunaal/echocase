@@ -12,7 +12,7 @@ Last updated: 30 December 2026. Phase 01 is **not finished**.
 | 6 | Gemini test | Pass: `gemini-3.1-flash-lite`, 33 tokens in, 28 out |
 | 7 | Connect to Meko over MCP | Pass: 49 tools listed |
 | 8 | Write and read a test note | Pass: one note saved, read back in a fresh run |
-| 9 | Inspect a trace, look for export | Trace seen in the portal. Export not yet tried |
+| 9 | Inspect a trace, look for export | Pass: trace seen, JSON downloaded from the portal |
 | 10 | Sharing and publishing test | Not run (needs a second account) |
 | 11 | Record remaining quotas | Not done |
 
@@ -38,4 +38,12 @@ uv run python scripts/phase01/check_meko.py read
   covers one `conversation_id` and lists each tool call with input, output, time
   and tokens. The successful test took 16.09 s from first to last call.
 - The portal's Conversations page stayed empty. The test never added a message.
+- Export: the download arrow on the trace page gives a JSON file with every step,
+  its parent, start and end time, tokens and cost.
+- In the exported file, the single steps carry **no input or output**. Only the
+  trace as a whole has them, and they showed the last call only. So EchoCase must
+  keep its own event log for the audit report.
+- The export holds the account owner's name and email. Redact before saving any
+  trace in this repository.
+- Export was done by hand. Downloading traces from code has not been checked.
 
