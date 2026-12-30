@@ -3,7 +3,8 @@
 One customer proves a refund denial was wrong. EchoCase helps a support team find
 other customers affected by the same mistake. All data is made up. No money moves.
 
-**Status:** under construction. The specification is in [docs/EchoCase.md](docs/EchoCase.md).
+Read [how it works](docs/how-it-works.md), the [known limits](docs/limits.md), an
+[example report](docs/reports/H02.md) and the [specification](docs/EchoCase.md).
 
 ## Start the app
 
