@@ -29,7 +29,7 @@ def pg(tool: str, *args: str) -> int:
     path = shutil.which(tool)
     if not path:
         sys.exit(f"'{tool}' not found. Install PostgreSQL 14 or newer first.")
-    env = {"LC_ALL": "en_US.UTF-8", "PATH": str(Path(path).parent)}
+    env = {"LC_ALL": "en_US.UTF-8", "PATH": f"{Path(path).parent}:/usr/bin:/bin"}
     return subprocess.run([path, *args], env=env, check=False).returncode
 
 
