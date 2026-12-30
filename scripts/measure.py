@@ -3,8 +3,8 @@
   uv run python scripts/measure.py plan   show the counts; calls nothing
   uv run python scripts/measure.py run    90 Gemini requests, about 3 Meko calls
 
-Every answer is saved as it arrives. After a failure it stops and does not retry; running it
-again asks only for the answers still missing.
+Every answer is saved as it arrives. A timeout is asked again at the end; the fourth timeout in
+one run, or any other error, stops it. Running it again asks only for the missing answers.
 """
 
 import json
@@ -27,6 +27,7 @@ from echocase_agents.model import MODEL, GeminiModel  # noqa: E402
 
 SAVED = ROOT / ".measurement_answers.json"
 KEY = ROOT / "fixtures" / "history_answers.json"
+TIMEOUTS_TOLERATED = 3  # in one run; a timed-out answer is asked for again at the end
 
 
 def cases() -> list[dict]:
@@ -57,13 +58,24 @@ def run(db) -> None:
         saved |= {"lesson": lesson, "meko_calls": len(log)}
         SAVED.write_text(json.dumps(saved))
     wanted = [p for p in measure.plan(cases()) if "|".join(p) not in saved["answers"]]
-    model = GeminiModel(need("GEMINI_API_KEY"), limit=len(wanted))
+    model = GeminiModel(need("GEMINI_API_KEY"), limit=len(wanted) + TIMEOUTS_TOLERATED)
+
+    def ask_one(pair) -> None:
+        condition, case_id = pair
+        case = load_case(db, "m-history", f"D-{case_id}")
+        try:
+            answer = measure.ask(case, condition, saved["lesson"], model)
+        except Exception as error:
+            if getattr(error, "code", None) == 504:
+                saved["timeouts"] = saved.get("timeouts", 0) + 1
+                SAVED.write_text(json.dumps(saved))
+                print("timeout; this answer will be asked for again")
+            raise
+        saved["answers"][f"{condition}|{case_id}"] = answer
+        SAVED.write_text(json.dumps(saved))
+
     try:
-        for condition, case_id in wanted:
-            case = load_case(db, "m-history", f"D-{case_id}")
-            saved["answers"][f"{condition}|{case_id}"] = measure.ask(
-                case, condition, saved["lesson"], model)
-            SAVED.write_text(json.dumps(saved))
+        measure.collect(wanted, ask_one, TIMEOUTS_TOLERATED)
     finally:
         print(f"Gemini requests used now: {model.requests}; saved: {len(saved['answers'])} of 90")
     report(saved)
@@ -74,7 +86,8 @@ def report(saved: dict) -> None:
         key.split("|")[1]: value for key, value in saved["answers"].items()
         if key.startswith(condition + "|")}) for condition in measure.CONDITIONS}
     data = {"data": "MADE-UP", "model": MODEL, "cases": cases(), "seed": measure.SEED,
-            "meko_calls": saved["meko_calls"], "results": results, "answers": saved["answers"]}
+            "meko_calls": saved["meko_calls"], "timeouts": saved.get("timeouts", 0),
+            "results": results, "answers": saved["answers"]}
     (ROOT / "docs" / "measurement.json").write_text(json.dumps(data, indent=1) + "\n")
 
     def of(pair):
@@ -94,6 +107,8 @@ def report(saved: dict) -> None:
                         ("median_seconds", "Median seconds"), ("p95_seconds", "95th percentile")):
         lines.append(f"| {label} | " + " | ".join(
             str(results[c][name]) for c in measure.CONDITIONS) + " |")
+    lines += ["", f"Requests that timed out and were asked again: {saved.get('timeouts', 0)}. "
+              "Only the requests timed without the pause between them count towards the seconds."]
     (ROOT / "docs" / "measurement.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 

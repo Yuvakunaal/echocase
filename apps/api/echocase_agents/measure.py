@@ -72,6 +72,22 @@ def ask(case, condition: str, lesson: dict | None, model) -> dict:
                      "evidence_ok": bool(cited) and cited <= set(evidence(case))}
 
 
+def collect(wanted: list, ask_one, tolerated: int = 3) -> int:
+    """Ask for each item. A timeout moves it to the end; the next one after `tolerated`, or
+    any other error, stops everything. Returns how many timeouts were passed over."""
+    queue, timeouts = list(wanted), 0
+    while queue:
+        item = queue.pop(0)
+        try:
+            ask_one(item)
+        except Exception as error:
+            if getattr(error, "code", None) != 504 or timeouts == tolerated:
+                raise
+            timeouts += 1
+            queue.append(item)
+    return timeouts
+
+
 def score(cases: list[dict], answers: dict[str, dict]) -> dict:
     """Counts with their denominators for one condition."""
     rows = [(c, answers[c["id"]]) for c in cases if c["id"] in answers]

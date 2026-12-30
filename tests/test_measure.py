@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+import pytest
 from echocase_agents import measure
 from echocase_agents import model as model_module
 from echocase_agents.model import FakeModel, GeminiModel
@@ -76,3 +77,37 @@ def test_answers_without_a_clean_time_are_not_averaged():
     result = measure.score(CASES[:2], answers)
     assert (result["timed"], result["median_seconds"]) == (1, 2.0)
     assert measure.score(CASES[:1], answers)["median_seconds"] is None
+
+
+class TimedOut(Exception):
+    code = 504
+
+
+def flaky(failures: list):
+    """Raises the listed errors first, per item; records every request."""
+    sent = []
+
+    def ask_one(item):
+        sent.append(item)
+        if failures and failures[0][0] == item:
+            raise failures.pop(0)[1]
+
+    return ask_one, sent
+
+
+def test_a_timeout_is_asked_again_at_the_end():
+    ask_one, sent = flaky([("b", TimedOut())])
+    assert measure.collect(["a", "b", "c"], ask_one) == 1
+    assert sent == ["a", "b", "c", "b"]
+
+
+def test_it_stops_at_the_fourth_timeout_or_any_other_error():
+    ask_one, sent = flaky([("a", TimedOut())] * 4)
+    with pytest.raises(TimedOut):
+        measure.collect(["a"], ask_one)
+    assert len(sent) == 4
+    busy = RuntimeError("503 busy")
+    ask_one, sent = flaky([("b", busy)])
+    with pytest.raises(RuntimeError):
+        measure.collect(["a", "b", "c"], ask_one)
+    assert sent == ["a", "b"]
