@@ -12,4 +12,6 @@
   were tested with a pretend Meko only.
 - Keyboard use and phone layout are tested in Google Chrome. No screen reader has been tried.
 - Not built: the overview page and the run comparison page.
+- The document asks for a disconnected live-update stream to be checked. The app has no live
+  updates, so there is nothing to disconnect.
 - The lesson measurement has not been run yet.

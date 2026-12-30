@@ -2,6 +2,10 @@
 
 ## Checked
 
+- **The document's release gates:** amount and duplicate property tests, a fresh session, an expired
+  lesson, a restart after approval and concurrent approvals are covered by tests. The disconnected
+  stream check does not apply (no live updates). The independent two-minute review is still to do.
+
 - **Clean install from a fresh copy:** all 198 tests passed and the app started with 3 appeals,
   36 replayed cases, a lesson waiting for approval and 10 reports. It found one fault (the browser
   tests built the page before installing it), now fixed.
