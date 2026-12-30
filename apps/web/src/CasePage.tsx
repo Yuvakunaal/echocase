@@ -1,8 +1,8 @@
-import { CircleAlert, Package } from "lucide-react"
-import { useEffect } from "react"
+import { ArrowDown, CircleAlert, Package } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
 import { day, rupees, type Case, type Parcel, type User } from "./api"
@@ -61,11 +61,11 @@ function ParcelCard({ parcel }: { parcel: Parcel }) {
 
 export function CasePage({ id, user, onSignedOut }: { id: string; user: User; onSignedOut: () => void }) {
   const { data, error, reload, setData } = useLoad<Case>(`/v1/appeals/${id}`, user, onSignedOut)
-  const loaded = data?.decision_id
-
-  useEffect(() => {
-    if (loaded) document.querySelector<HTMLElement>("[data-page-heading]")?.focus()
-  }, [loaded])
+  function toDecision() {
+    const card = document.getElementById("decision")
+    card?.scrollIntoView({ block: "start" })
+    card?.focus()
+  }
 
   if (error) return <p role="alert" className="text-blocked">{error}</p>
   if (!data) return <Skeleton className="h-96 w-full" />
@@ -122,7 +122,7 @@ export function CasePage({ id, user, onSignedOut }: { id: string; user: User; on
             </CardContent>
           </Card>
         </div>
-        <Card>
+        <Card id="decision" tabIndex={-1} className="scroll-mt-4">
           <CardHeader className="gap-2">
             <p className="text-sm text-muted-foreground">What the rules recommend</p>
             <h2 className="text-xl">{advice(data)}</h2>
@@ -152,6 +152,13 @@ export function CasePage({ id, user, onSignedOut }: { id: string; user: User; on
           </CardContent>
         </Card>
       </div>
+      {canDecide && data.allowed_actions.length > 0 && (
+        <div className="sticky bottom-0 -mx-4 border-t bg-card p-3 lg:hidden">
+          <Button className="h-11 w-full text-base" onClick={toDecision}>
+            <ArrowDown aria-hidden className="size-5" />Go to your decision
+          </Button>
+        </div>
+      )}
     </>
   )
 }

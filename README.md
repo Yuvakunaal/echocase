@@ -20,6 +20,18 @@ It runs on your computer only and uses saved, made-up records. It calls neither 
 Meko, and the web page holds no keys or database address. The sign-in is for the demo and has
 no password. A decision, once recorded, cannot be edited.
 
+## What you can do in the app
+
+| Screen | What it shows |
+| --- | --- |
+| Appeals | A refused refund, parcel by parcel. A support reviewer approves or rejects it. |
+| Replay | 36 old made-up refusals, checked with what was known then and with today's records. |
+| Impact | The counts, a chart with its table, and the cases as a picture. |
+| Lesson | What was learned, its limits and tricky examples. Only the lesson owner can approve. |
+| Audit reports | Ten written records, to print (or save as PDF) or download as JSON. |
+
+Press Cmd+K (Ctrl+K) to search. Publishing a lesson is not done from the app.
+
 ## Set up the database
 
 You need [uv](https://docs.astral.sh/uv/) and PostgreSQL 14 or newer

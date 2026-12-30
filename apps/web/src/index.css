@@ -53,6 +53,7 @@
 }
 
 :root {
+    color-scheme: light;
     /* docs/EchoCase.md section 12: Ink, Action, Verified, Pending, Blocked */
     --ink: #12233E;
     --action: #4F46E5;

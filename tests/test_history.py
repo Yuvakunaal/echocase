@@ -220,7 +220,7 @@ def test_h37_reads_clearly_and_says_where_to_act(db, batch):
     assert "and not counted" not in report
     words = plain_words(report)
     for part in ("only one parcel", "no new review is opened", "needs a person to check",
-                 "review_history.py review", "no screen"):
+                 "review_history.py review", "open d-h37 in the echocase app"):
         assert part in words, part
 
 
@@ -228,3 +228,9 @@ def test_h34_uses_plain_words(db, batch):
     words = plain_words(report_for(db, batch, "H34"))
     assert "repeated this mistake" not in words and "a reason nobody recorded" not in words
     assert "the reason for the refusal was not recorded" in words
+
+
+def test_reports_say_where_a_decision_is_made_now_that_there_is_a_screen(db, batch):
+    report = report_for(db, batch, "H37")
+    assert "no screen" not in report.lower() and "no approve or reject screen" not in report
+    assert "Reviewer action: Not yet recorded in this report" in report

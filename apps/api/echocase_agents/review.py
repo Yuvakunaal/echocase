@@ -86,7 +86,8 @@ def replay(db: Connection, shop: str, item: dict) -> dict:
     needs = known_then and group not in ("mistake", "correct_refusal")
     late_loss = any(e.received_at >= case.decided_at for e in lost)
     return {
-        "data": "MADE-UP", "reviewed": reviewed, "group": group, "cause": cause,
+        "data": "MADE-UP", "original_case": item["decision_id"], "reviewed": reviewed,
+        "group": group, "cause": cause,
         "original": {"outcome": "denied", "reason_code": item["reason_code"],
                      "decided_at": case.decided_at.isoformat()},
         "then": check(then), "now": check(now),

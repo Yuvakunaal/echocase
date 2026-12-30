@@ -84,3 +84,44 @@ export const day = (iso: string) =>
     year: "numeric",
     timeZone: "Asia/Kolkata",
   })
+
+export type ReplayRow = {
+  decision_id: string
+  product: string
+  group: string | null
+  then: string
+  now: string
+  amount_paise: number
+  needs_person: string | null
+  open_new_review: boolean
+  decided: Action | null
+}
+export type ReplayData =
+  | { available: false }
+  | {
+      available: true
+      searched: number
+      to_do: number
+      done: number
+      complete: boolean
+      reviewed: number
+      groups: Record<"mistake" | "correct_refusal" | "unclear", number>
+      outstanding_paise: number
+      rows: ReplayRow[]
+    }
+export type Lesson = {
+  lesson_id: string
+  version: number
+  content_hash: string
+  title: string
+  rule: string
+  policy: string
+  exclusions: string[]
+  several_parcels_only: boolean
+  expires_on: string
+  approval: { approver: string; approved: boolean; decided_at: string } | null
+  unusable: string | null
+  published: boolean
+  can_decide: boolean
+  examples: { variant: string; observed: string; lesson_applies: boolean }[]
+}

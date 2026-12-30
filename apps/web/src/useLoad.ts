@@ -19,5 +19,12 @@ export function useLoad<T>(path: string, user: User, onSignedOut: () => void) {
     void reload()
   }, [reload])
 
+  // Move the keyboard to the page heading when a page first appears.
+  const ready = data !== null
+  useEffect(() => {
+    if (ready && document.activeElement === document.body)
+      document.querySelector<HTMLElement>("[data-page-heading]")?.focus()
+  }, [ready])
+
   return { data, error, reload, setData }
 }

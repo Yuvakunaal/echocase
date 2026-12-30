@@ -161,8 +161,9 @@ def next_steps(data: dict, product: str) -> list[str]:
                  if now["action"] == p03.Action.RECOMMEND_REVIEW else "")
         sentence = (f"{allow}no new review is opened, because this case is outside the review. "
                     "It is on this batch's \"needs a person to check\" list, printed by "
-                    "`scripts/review_history.py review`. EchoCase has no screen to approve or "
-                    "reject it yet, so a person has to act outside EchoCase. No money has moved.")
+                    "`scripts/review_history.py review`. Open "
+                    f"{data['original_case']} in the EchoCase app to approve "
+                    "or reject it. No money has moved.")
         return [sentence[0].upper() + sentence[1:]]
     if now["action"] == p03.Action.RECOMMEND_REVIEW:
         return [f"A person still has to approve or reject a refund of {money}. No money has moved."]
@@ -265,8 +266,8 @@ def render(data, case, records, words, run_id, model, used_in, used_out, meko_tr
         f"- Group: {data['group'] or 'not counted'}; cause {data['cause']}",
         f"- Open a new review: {'yes' if data['open_new_review'] else 'no'}",
         f"- Note: {note}",
-        "- Reviewer action: Not yet. EchoCase has no approve or reject screen yet. No money "
-        "has moved and none moves automatically.", "",
+        "- Reviewer action: Not yet recorded in this report. A person decides on the case's screen "
+        "in the EchoCase app. No money moves automatically.", "",
         "## Gaps", "", *[f"- {g}" for g in gaps(data, case, records)], "",
         "## Evidence cited", "",
         *[f"- `{i}`: `{json.dumps(records[i], ensure_ascii=False)}`" for i in cited], "",
