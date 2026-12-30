@@ -37,6 +37,13 @@ incorrect, and one approval step was invented. The reports are now written by th
 the rule results. The drafts stay in the traces, with a note on the bad ones. The same drafts
 are in the private Meko conversations, so do not show those four to anyone as findings.
 
+## Report fixes after the owner read all ten
+
+H03 (refund and its date), H25 (next step), H28 (then against later), H32 (why no policy
+version), H37 (clear wording and where to act) and H34 (plain words). Made by the report
+program with failing tests first, rebuilt from saved runs with no Gemini or Meko calls. The
+answer key was not changed. EchoCase still has no screen to approve or reject a review.
+
 ## Usage
 
 - Gemini requests: 10

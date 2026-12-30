@@ -59,7 +59,7 @@ def check(result: p03.Result) -> dict:
 
 def person_note(then: p03.Result, group: str | None, cause: str, why_outside: str | None) -> str:
     if why_outside:
-        detail = f"not counted in this review: {why_outside}"
+        detail = f"this case is not counted in this review: {why_outside}"
     elif cause == "unverified":
         detail = "why the claim was refused was not recorded"
     elif then.action is p03.Action.HOLD_UNLINKED:
