@@ -16,4 +16,6 @@
 - Not built: the overview page and the run comparison page.
 - The document asks for a disconnected live-update stream to be checked. The app has no live
   updates, so there is nothing to disconnect.
-- The lesson measurement has not been run yet.
+- **The approved lesson did not make the AI more accurate** in our measurement (23 of 30 correct,
+  against 25 of 30 with no lesson). See [measurement.md](measurement.md). Each case was asked once,
+  on 30 made-up cases, so small differences may be chance.

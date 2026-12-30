@@ -25,3 +25,21 @@ person has not yet installed it or tried the two-minute test.
 
 Added after the checks above. 206 tests pass with a pretend AI, including a keyboard-only run in
 Google Chrome. It has not yet been run against real Gemini from the screen.
+
+## Lesson measurement (made-up data)
+
+Table in [measurement.md](measurement.md), every answer in [measurement.json](measurement.json).
+The AI alone was asked; in the app the rules decide, so its errors do not change any decision.
+
+- **The approved lesson did not help.** 23 of 30 correct, against 25 with no lesson. With no lesson
+  the AI already never repeated the old mistake (0 of 12), so there was nothing left to fix.
+- **It did better than the too-broad draft** (21 of 30). The draft wrongly reversed 3 of 10 right
+  refusals; the approved lesson reversed none.
+- **With the lesson the AI made new errors:** it treated a part refund as a full one (H04), said
+  nothing was left to refund when something was (H19), recommended a refund although the item was
+  not matched to a parcel (H32), and in 3 answers cited something that is not a case record.
+- **The lesson cost more:** about 22% more input tokens than no lesson.
+- "Mistakes found" can reach at most 9 of 10: in H03 the money has since been refunded.
+
+95 Gemini requests (5 timed out and were asked again) and 2 Meko calls. The lesson was not changed
+afterwards to improve the score.

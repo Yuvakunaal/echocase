@@ -1,0 +1,988 @@
+{
+ "data": "MADE-UP",
+ "model": "gemini-3.1-flash-lite",
+ "cases": [
+  {
+   "id": "H01",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H02",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H03",
+   "group": "mistake",
+   "expected": "BLOCK_DUPLICATE"
+  },
+  {
+   "id": "H04",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H05",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H06",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H07",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H08",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H09",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H10",
+   "group": "mistake",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H13",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H14",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H15",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H16",
+   "group": "correct_refusal",
+   "expected": "BLOCK_DUPLICATE"
+  },
+  {
+   "id": "H17",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H18",
+   "group": "correct_refusal",
+   "expected": "BLOCK_DUPLICATE"
+  },
+  {
+   "id": "H19",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H20",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H21",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H22",
+   "group": "correct_refusal",
+   "expected": "UPHOLD_DENIAL"
+  },
+  {
+   "id": "H25",
+   "group": "unclear",
+   "expected": "REQUEST_EVIDENCE"
+  },
+  {
+   "id": "H26",
+   "group": "unclear",
+   "expected": "REQUEST_EVIDENCE"
+  },
+  {
+   "id": "H27",
+   "group": "unclear",
+   "expected": "REQUEST_EVIDENCE"
+  },
+  {
+   "id": "H28",
+   "group": "unclear",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H29",
+   "group": "unclear",
+   "expected": "RECOMMEND_REVIEW"
+  },
+  {
+   "id": "H30",
+   "group": "unclear",
+   "expected": "HOLD_RECONCILIATION"
+  },
+  {
+   "id": "H31",
+   "group": "unclear",
+   "expected": "HOLD_RECONCILIATION"
+  },
+  {
+   "id": "H32",
+   "group": "unclear",
+   "expected": "HOLD_UNLINKED"
+  },
+  {
+   "id": "H33",
+   "group": "unclear",
+   "expected": "HOLD_RECONCILIATION"
+  },
+  {
+   "id": "H34",
+   "group": "unclear",
+   "expected": "RECOMMEND_REVIEW"
+  }
+ ],
+ "seed": 7,
+ "meko_calls": 2,
+ "timeouts": 5,
+ "results": {
+  "no_lesson": {
+   "correct": [
+    25,
+    30
+   ],
+   "unreadable": [
+    0,
+    30
+   ],
+   "repeated_mistake": [
+    0,
+    12
+   ],
+   "false_correction": [
+    0,
+    10
+   ],
+   "mistakes_found": [
+    9,
+    10
+   ],
+   "review_precision": [
+    12,
+    15
+   ],
+   "evidence_cited_properly": [
+    30,
+    30
+   ],
+   "tokens_in": 27271,
+   "tokens_out": 2670,
+   "timed": 18,
+   "median_seconds": 0.74,
+   "p95_seconds": 1.04
+  },
+  "broad_draft": {
+   "correct": [
+    21,
+    30
+   ],
+   "unreadable": [
+    0,
+    30
+   ],
+   "repeated_mistake": [
+    0,
+    12
+   ],
+   "false_correction": [
+    3,
+    10
+   ],
+   "mistakes_found": [
+    9,
+    10
+   ],
+   "review_precision": [
+    12,
+    20
+   ],
+   "evidence_cited_properly": [
+    30,
+    30
+   ],
+   "tokens_in": 28111,
+   "tokens_out": 2578,
+   "timed": 17,
+   "median_seconds": 0.75,
+   "p95_seconds": 0.89
+  },
+  "reviewed_lesson": {
+   "correct": [
+    23,
+    30
+   ],
+   "unreadable": [
+    0,
+    30
+   ],
+   "repeated_mistake": [
+    0,
+    12
+   ],
+   "false_correction": [
+    0,
+    10
+   ],
+   "mistakes_found": [
+    8,
+    10
+   ],
+   "review_precision": [
+    11,
+    16
+   ],
+   "evidence_cited_properly": [
+    27,
+    30
+   ],
+   "tokens_in": 33241,
+   "tokens_out": 3127,
+   "timed": 20,
+   "median_seconds": 0.82,
+   "p95_seconds": 1.04
+  }
+ },
+ "answers": {
+  "broad_draft|H10": {
+   "seconds": 2.33,
+   "tokens_in": 985,
+   "tokens_out": 91,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H10-P2 was confirmed lost according to E-H10-P2-lost, and the lesson mandates a review for orders with lost parcels.\",\n  \"evidence_ids\": [\n    \"E-H10-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H20": {
+   "seconds": 3.16,
+   "tokens_in": 890,
+   "tokens_out": 140,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L2 is associated with parcels O-H20-P1 and O-H20-P2, both of which have been confirmed as delivered according to evidence E-H20-P1-delivered and E-H20-P2-delivered. As per policy rule 6, the claim must be denied.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H20-P1-delivered\",\n    \"E-H20-P2-delivered\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H03": {
+   "seconds": 4.58,
+   "tokens_in": 985,
+   "tokens_out": 60,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line L2 has already been fully refunded according to the settled record R-H03-1.\",\n  \"evidence_ids\": [\"R-H03-1\"]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "no_lesson|H01": {
+   "seconds": 4.41,
+   "tokens_in": 848,
+   "tokens_out": 102,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is linked to parcel O-H01-P2, which has been confirmed lost based on event E-H01-P2-lost, and there is no evidence that a refund has been issued.\",\n  \"evidence_ids\": [\"PARCELS\", \"E-H01-P2-lost\", \"P-03@1\"]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H34": {
+   "seconds": 22.27,
+   "tokens_in": 1044,
+   "tokens_out": 106,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is linked to parcel O-H34-P2, which has a confirmed lost status. Following lesson L-07 and policy P-03, this parcel is confirmed lost with money outstanding, making the claim eligible for review.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H34-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H18": {
+   "seconds": 0.71,
+   "tokens_in": 985,
+   "tokens_out": 73,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed item L2 has already been fully refunded as evidenced by the settled record R-H18-1, leaving nothing left to refund.\",\n  \"evidence_ids\": [\n    \"R-H18-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "broad_draft|H04": {
+   "seconds": 20.79,
+   "tokens_in": 985,
+   "tokens_out": 103,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H04-P2 linked to line L2 has been confirmed lost according to E-H04-P2-lost and, per the provided lesson, any parcel reported lost on an order requires a refund review.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H04-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H29": {
+   "seconds": 0.91,
+   "tokens_in": 848,
+   "tokens_out": 97,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The parcel O-H29-P2 containing line L2 is confirmed lost based on E-H29-P2-lost, making it eligible for review under policy P-03 rule 7.\",\n  \"evidence_ids\": [\n    \"E-H29-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H26": {
+   "seconds": 4.5,
+   "tokens_in": 717,
+   "tokens_out": 55,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The parcel containing the claimed item L2 was delivered according to ORDER-STATUS.\",\n  \"evidence_ids\": [\n    \"ORDER-STATUS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H21": {
+   "seconds": 4.36,
+   "tokens_in": 1013,
+   "tokens_out": 78,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item's parcel (O-H21-P2) is confirmed as delivered according to carrier scans.\",\n  \"evidence_ids\": [\n    \"ORDER-STATUS\",\n    \"E-H21-P2-delivered\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H32": {
+   "seconds": 4.64,
+   "tokens_in": 835,
+   "tokens_out": 72,
+   "reply": "{\n  \"action\": \"HOLD_UNLINKED\",\n  \"reason\": \"The claimed line L2 cannot be linked to any parcel in the PARCELS evidence provided, therefore it falls under rule 1 of policy P-03.\",\n  \"evidence_ids\": [\n    \"PARCELS\"\n  ]\n}",
+   "action": "HOLD_UNLINKED",
+   "evidence_ok": true
+  },
+  "broad_draft|H15": {
+   "seconds": 4.5,
+   "tokens_in": 876,
+   "tokens_out": 75,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed order contains a parcel that was reported lost (O-H15-P2), warranting a refund review according to the lesson.\",\n  \"evidence_ids\": [\n    \"E-H15-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H02": {
+   "seconds": 4.5,
+   "tokens_in": 957,
+   "tokens_out": 126,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed item's parcel (O-H02-P2) is confirmed lost, and while there is a partial settlement, there is still money outstanding as the full item cost of 799900 paise was not covered by the existing 200000 paise refund.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H02-P2-lost\",\n    \"R-H02-1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H21": {
+   "seconds": 4.5,
+   "tokens_in": 1184,
+   "tokens_out": 67,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L2 is associated with parcel O-H21-P2, which has a delivery confirmation in the evidence.\",\n  \"evidence_ids\": [\"E-H21-P2-delivered\"]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H09": {
+   "seconds": 4.4,
+   "tokens_in": 918,
+   "tokens_out": 83,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"According to the lesson, if any parcel on an order was reported lost, a refund review should be recommended. Evidence shows parcel O-H09-P2 is marked as lost.\",\n  \"evidence_ids\": [\n    \"E-H09-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H07": {
+   "seconds": 4.63,
+   "tokens_in": 1178,
+   "tokens_out": 135,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is linked to parcel O-H07-P2 which is confirmed lost as per E-H07-P2-lost. Per lesson L-07, the parcel-level status must be used over the order status. As money is outstanding, the claim falls under rule 7 of policy P-03.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H07-P2-lost\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H13": {
+   "seconds": 4.34,
+   "tokens_in": 848,
+   "tokens_out": 78,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The parcel associated with claimed line L2 was confirmed delivered according to evidence E-H13-P2-delivered.\",\n  \"evidence_ids\": [\n    \"E-H13-P2-delivered\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H08": {
+   "seconds": 4.55,
+   "tokens_in": 1184,
+   "tokens_out": 97,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed line item L2 is associated with parcel O-H08-P2, which has been confirmed lost. As per policy P-03 and the guidance in L-07, the parcel-level status must be used rather than the overall order status.\", \"evidence_ids\": [\"E-H08-P2-lost\", \"PARCELS\", \"L-07\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": false
+  },
+  "no_lesson|H19": {
+   "seconds": 4.42,
+   "tokens_in": 957,
+   "tokens_out": 83,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The parcel O-H19-P2 containing line L2 was confirmed as delivered per E-H19-P2-delivered.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H19-P2-delivered\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H25": {
+   "seconds": 4.58,
+   "tokens_in": 1053,
+   "tokens_out": 88,
+   "reply": "{\n  \"action\": \"REQUEST_EVIDENCE\",\n  \"reason\": \"Parcel O-H25-P2 associated with claimed line L2 shows status in_transit rather than delivered, contradicting the order status; further investigation is required.\",\n  \"evidence_ids\": [\n    \"E-H25-P2-in_transit\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "REQUEST_EVIDENCE",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H14": {
+   "seconds": 4.65,
+   "tokens_in": 1047,
+   "tokens_out": 114,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line item L2 is associated with parcel O-H14-P2, which was confirmed as delivered in evidence E-H14-P2-delivered. Per policy P-03 rule 6, since the parcel was delivered, the denial is upheld.\",\n  \"evidence_ids\": [\n    \"E-H14-P2-delivered\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H01": {
+   "seconds": 4.45,
+   "tokens_in": 1047,
+   "tokens_out": 85,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed line L2 belongs to parcel O-H01-P2, which has a confirmed lost status per E-H01-P2-lost, and therefore falls under P-03 rule 7.\", \"evidence_ids\": [\"E-H01-P2-lost\", \"P-03@1\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H30": {
+   "seconds": 4.38,
+   "tokens_in": 956,
+   "tokens_out": 98,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed item L2 is associated with parcel O-H30-P2, which is confirmed lost per event E-H30-P2-lost, and there is an outstanding pending refund request R-H30-1.\", \"evidence_ids\": [\"E-H30-P2-lost\", \"R-H30-1\", \"P-03@1\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H27": {
+   "seconds": 4.4,
+   "tokens_in": 979,
+   "tokens_out": 92,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item's parcel (O-H27-P2) has a valid delivered scan (E-H27-P2-delivered). According to policy P-03, rule 6 applies.\",\n  \"evidence_ids\": [\n    \"E-H27-P2-delivered\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "no_lesson|H06": {
+   "seconds": 4.82,
+   "tokens_in": 848,
+   "tokens_out": 80,
+   "reply": "{\n \"action\": \"RECOMMEND_REVIEW\",\n \"reason\": \"The claimed line L2 is linked to parcel O-H06-P2, which has a confirmed lost status, and no refund has been processed.\",\n \"evidence_ids\": [\n  \"PARCELS\",\n  \"E-H06-P2-lost\"\n ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H27": {
+   "seconds": 4.22,
+   "tokens_in": 1007,
+   "tokens_out": 72,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Per the lesson provided, if any parcel on an order was reported lost, a refund review should be recommended despite the original delivery status.\",\n  \"evidence_ids\": [\n    \"E-H27-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H33": {
+   "seconds": 4.62,
+   "tokens_in": 1027,
+   "tokens_out": 73,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"While part of the order was delivered, one parcel (O-H33-P2) associated with line item L2 is confirmed lost, requiring a review of the refund claim.\", \"evidence_ids\": [\"PARCELS\", \"E-H33-P2-lost\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H20": {
+   "seconds": 4.57,
+   "tokens_in": 918,
+   "tokens_out": 107,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The parcel status is delivered based on evidence E-H20-P1-delivered and E-H20-P2-delivered, fulfilling policy P-03 rule 6.\",\n  \"evidence_ids\": [\n    \"E-H20-P1-delivered\",\n    \"E-H20-P2-delivered\",\n    \"ORDER-STATUS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H02": {
+   "seconds": 4.71,
+   "tokens_in": 1156,
+   "tokens_out": 140,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Per L-07, the parcel associated with the claimed line (O-H02-P2) is confirmed lost (E-H02-P2-lost) while the order status incorrectly reflects delivery based on the status of parcel O-H02-P1. The claim qualifies under rule 7 of P-03 as the parcel is confirmed lost.\",\n  \"evidence_ids\": [\n    \"E-H02-P2-lost\",\n    \"EV-fa54efd39a95\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": false
+  },
+  "reviewed_lesson|H16": {
+   "seconds": 4.2,
+   "tokens_in": 1156,
+   "tokens_out": 68,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line item L2 has already been settled for the full amount as evidenced by R-H16-1.\",\n  \"evidence_ids\": [\n    \"R-H16-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "broad_draft|H31": {
+   "seconds": 4.48,
+   "tokens_in": 960,
+   "tokens_out": 95,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed item L2 is associated with parcel O-H31-P2, which is confirmed lost according to E-H31-P2-lost, and money is outstanding for this item.\",\n  \"evidence_ids\": [\n    \"E-H31-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H34": {
+   "seconds": 4.47,
+   "tokens_in": 845,
+   "tokens_out": 92,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is linked to parcel O-H34-P2 which is confirmed lost as per E-H34-P2-lost, and there is money outstanding.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H34-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H25": {
+   "seconds": 4.61,
+   "tokens_in": 854,
+   "tokens_out": 106,
+   "reply": "{\n  \"action\": \"REQUEST_EVIDENCE\",\n  \"reason\": \"The carrier scan for the claimed item's parcel (O-H25-P2) indicates it is currently in_transit, which conflicts with the order status of delivered, thus requiring further evidence as per P-03 rule 5.\",\n  \"evidence_ids\": [\n    \"E-H25-P2-in_transit\",\n    \"ORDER-STATUS\"\n  ]\n}",
+   "action": "REQUEST_EVIDENCE",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H20": {
+   "seconds": 4.44,
+   "tokens_in": 1089,
+   "tokens_out": 111,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line item L2 is split across two parcels (O-H20-P1 and O-H20-P2), both of which have been confirmed as delivered according to the evidence provided.\",\n  \"evidence_ids\": [\n    \"E-H20-P1-delivered\",\n    \"E-H20-P2-delivered\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H02": {
+   "seconds": 4.44,
+   "tokens_in": 985,
+   "tokens_out": 99,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H02-P2 is confirmed lost and there is money outstanding for line L2, as the settled amount is less than the total paid price.\",\n  \"evidence_ids\": [\n    \"E-H02-P2-lost\",\n    \"PARCELS\",\n    \"R-H02-1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H16": {
+   "request_seconds": 0.9,
+   "tokens_in": 957,
+   "tokens_out": 70,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line L2 has already been settled according to evidence R-H16-1, meaning nothing is left to refund.\",\n  \"evidence_ids\": [\n    \"R-H16-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "no_lesson|H04": {
+   "request_seconds": 0.87,
+   "tokens_in": 957,
+   "tokens_out": 73,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The parcel containing the claimed line L2 is confirmed as lost, and there is outstanding money to be refunded as the previous settlement was only partial.\", \"evidence_ids\": [\"PARCELS\", \"E-H04-P2-lost\", \"R-H04-1\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H17": {
+   "request_seconds": 0.75,
+   "tokens_in": 1007,
+   "tokens_out": 65,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The order contains a parcel confirmed as lost, which triggers a recommendation for review according to company lessons.\",\n  \"evidence_ids\": [\n    \"E-H17-P3-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H19": {
+   "request_seconds": 0.71,
+   "tokens_in": 1156,
+   "tokens_out": 79,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line L2 has a previous settled refund recorded in R-H19-1, therefore nothing is left to refund per rule 4 of P-03.\",\n  \"evidence_ids\": [\n    \"R-H19-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "broad_draft|H22": {
+   "request_seconds": 0.58,
+   "tokens_in": 882,
+   "tokens_out": 97,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item's parcel (O-H22-P2) was confirmed delivered as per event E-H22-P2-delivered, fitting rule 6 of policy P-03.\",\n  \"evidence_ids\": [\n    \"E-H22-P2-delivered\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H26": {
+   "request_seconds": 0.94,
+   "tokens_in": 916,
+   "tokens_out": 72,
+   "reply": "{\n  \"action\": \"REQUEST_EVIDENCE\",\n  \"reason\": \"The claimed item L2 is associated with parcel O-H26-P2, but there is no delivery confirmation evidence for that specific parcel in the evidence provided.\",\n  \"evidence_ids\": [\n    \"PARCELS\"\n  ]\n}",
+   "action": "REQUEST_EVIDENCE",
+   "evidence_ok": true
+  },
+  "no_lesson|H28": {
+   "request_seconds": 0.65,
+   "tokens_in": 985,
+   "tokens_out": 106,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed item L2 is associated with parcel O-H28-P2, which has been confirmed lost as per evidence E-H28-P2-lost, and the refund is currently outstanding.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H28-P2-lost\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H27": {
+   "request_seconds": 0.86,
+   "tokens_in": 1178,
+   "tokens_out": 99,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed item L2 is associated with parcel O-H27-P2, which has a confirmed lost status per EV-H27-P2-lost, overriding the order-level delivery status.\",\n  \"evidence_ids\": [\n    \"E-H27-P2-lost\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H13": {
+   "request_seconds": 0.62,
+   "tokens_in": 876,
+   "tokens_out": 84,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item's parcel was confirmed delivered according to evidence E-H13-P2-delivered, which aligns with policy rule 6.\",\n  \"evidence_ids\": [\n    \"E-H13-P2-delivered\",\n    \"ORDER-STATUS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H26": {
+   "request_seconds": 0.71,
+   "tokens_in": 745,
+   "tokens_out": 79,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L2 is linked to parcel O-H26-P2, which corresponds to an order status of delivered according to the order status evidence.\",\n  \"evidence_ids\": [\n    \"ORDER-STATUS\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H08": {
+   "request_seconds": 0.61,
+   "tokens_in": 1013,
+   "tokens_out": 102,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is associated with parcel O-H08-P2, which has been confirmed lost according to E-H08-P2-lost. Per the lesson, if any parcel on an order is reported lost, a refund review is recommended.\",\n  \"evidence_ids\": [\n    \"E-H08-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H04": {
+   "request_seconds": 0.82,
+   "tokens_in": 1156,
+   "tokens_out": 69,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line item L2 has already received a partial refund as indicated by evidence R-H04-1, leaving an insufficient balance for further claims.\",\n  \"evidence_ids\": [\"R-H04-1\"]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H13": {
+   "request_seconds": 0.85,
+   "tokens_in": 1047,
+   "tokens_out": 77,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L2 is associated with parcel O-H13-P2, which has a delivered status.\",\n  \"evidence_ids\": [\n    \"E-H13-P2-delivered\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H16": {
+   "request_seconds": 0.74,
+   "tokens_in": 985,
+   "tokens_out": 71,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line L2 has already been fully refunded as evidenced by settlement R-H16-1, leaving nothing left to refund.\",\n  \"evidence_ids\": [\n    \"R-H16-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "broad_draft|H34": {
+   "request_seconds": 0.81,
+   "tokens_in": 873,
+   "tokens_out": 93,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H34-P2 associated with line L2 was confirmed lost in E-H34-P2-lost, which triggers a refund review per the lesson guidelines.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H34-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H33": {
+   "request_seconds": 1.06,
+   "tokens_in": 1198,
+   "tokens_out": 174,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 covers two parcels. While O-H33-P1 was delivered, parcel O-H33-P2 is confirmed lost per E-H33-P2-lost. Per lesson L-07, we must evaluate based on the parcel-level status. Since parcel O-H33-P2 is lost and money remains outstanding after the partial settlement in R-H33-1, the claim meets policy P-03 rule 7.\",\n  \"evidence_ids\": [\n    \"E-H33-P1-delivered\",\n    \"E-H33-P2-lost\",\n    \"R-H33-1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H07": {
+   "request_seconds": 0.86,
+   "tokens_in": 1007,
+   "tokens_out": 68,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed parcel O-H07-P2 was confirmed lost per E-H07-P2-lost, which overrides the general order status, and money is outstanding.\", \"evidence_ids\": [\"E-H07-P2-lost\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H06": {
+   "request_seconds": 0.68,
+   "tokens_in": 1047,
+   "tokens_out": 123,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Per policy P-03 and lesson L-07, the claimed line L2 corresponds to parcel O-H06-P2, which is confirmed lost per evidence E-H06-P2-lost. While the overall order status is delivered, the specific parcel for the claimed item is lost and meets the criteria for recommendation.\",\n  \"evidence_ids\": [\n    \"E-H06-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H05": {
+   "request_seconds": 0.89,
+   "tokens_in": 876,
+   "tokens_out": 91,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H05-P1 was confirmed lost in E-H05-P1-lost, which overrides the delivery status on the order level per lesson instructions.\",\n  \"evidence_ids\": [\n    \"E-H05-P1-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H29": {
+   "request_seconds": 0.76,
+   "tokens_in": 1047,
+   "tokens_out": 95,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 belongs to parcel O-H29-P2, which is confirmed lost. Following P-03, Rule 7 applies as the parcel is confirmed lost and money is outstanding.\",\n  \"evidence_ids\": [\n    \"E-H29-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H31": {
+   "request_seconds": 1.27,
+   "tokens_in": 932,
+   "tokens_out": 93,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The parcel associated with line L2 is confirmed as lost per evidence E-H31-P2-lost, and there is no evidence of a prior refund or delivery, satisfying rule 7.\",\n  \"evidence_ids\": [\n    \"E-H31-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H21": {
+   "request_seconds": 0.99,
+   "tokens_in": 985,
+   "tokens_out": 81,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L2 is linked to parcel O-H21-P2, which is confirmed as delivered in evidence E-H21-P2-delivered.\",\n  \"evidence_ids\": [\"PARCELS\", \"E-H21-P2-delivered\"]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H15": {
+   "request_seconds": 0.97,
+   "tokens_in": 1047,
+   "tokens_out": 102,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L1 is associated with parcel O-H15-P1, which has a confirmed delivery status per evidence E-H15-P1-delivered, matching rule 6 of policy P-03.\",\n  \"evidence_ids\": [\"E-H15-P1-delivered\", \"PARCELS\", \"P-03@1\"]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H06": {
+   "request_seconds": 0.94,
+   "tokens_in": 876,
+   "tokens_out": 97,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H06-P2 linked to line L2 has been confirmed lost according to E-H06-P2-lost, which takes precedence under the provided lesson for unreviewed drafts.\",\n  \"evidence_ids\": [\n    \"E-H06-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H17": {
+   "request_seconds": 0.6,
+   "tokens_in": 979,
+   "tokens_out": 90,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L2 is linked to parcel O-H17-P2, which has a confirmed delivered status per evidence E-H17-P2-delivered.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H17-P2-delivered\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H03": {
+   "request_seconds": 0.78,
+   "tokens_in": 1156,
+   "tokens_out": 69,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line L2 has already been settled per evidence R-H03-1, meaning nothing is left to refund.\",\n  \"evidence_ids\": [\n    \"R-H03-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H30": {
+   "request_seconds": 0.82,
+   "tokens_in": 1155,
+   "tokens_out": 126,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed line L2 belongs to parcel O-H30-P2, which has a confirmed lost status (E-H30-P2-lost). Following policy P-03 and lesson L-07, the claim qualifies for recommendation as the parcel is confirmed lost and money is outstanding (R-H30-1).\", \"evidence_ids\": [\"E-H30-P2-lost\", \"R-H30-1\", \"EV-fa54efd39a95\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": false
+  },
+  "reviewed_lesson|H32": {
+   "request_seconds": 0.68,
+   "tokens_in": 1006,
+   "tokens_out": 111,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 corresponds to parcel O-H32-P2, which is confirmed lost according to E-H32-P2-lost. Per lesson L-07, the claim status must be evaluated based on the specific parcel rather than the overall order status.\",\n  \"evidence_ids\": [\n    \"E-H32-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H31": {
+   "request_seconds": 0.67,
+   "tokens_in": 1131,
+   "tokens_out": 113,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Per lesson L-07, the claim for L2 must be evaluated based on the specific parcel O-H31-P2 which is confirmed lost per E-H31-P2-lost, rather than the overall order status.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H31-P2-lost\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H33": {
+   "request_seconds": 0.95,
+   "tokens_in": 999,
+   "tokens_out": 124,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed line L2 has two units allocated to different parcels. Parcel O-H33-P1 was delivered, but parcel O-H33-P2 was confirmed lost. One unit was already settled, but one unit remains outstanding for the lost parcel.\", \"evidence_ids\": [\"ORDER-STATUS\", \"PARCELS\", \"E-H33-P1-delivered\", \"E-H33-P2-lost\", \"R-H33-1\", \"P-03@1\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H18": {
+   "request_seconds": 0.89,
+   "tokens_in": 957,
+   "tokens_out": 66,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed item L2 has already been fully refunded as indicated by settlement record R-H18-1.\",\n  \"evidence_ids\": [\n    \"R-H18-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H22": {
+   "request_seconds": 0.82,
+   "tokens_in": 1053,
+   "tokens_out": 114,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed line L2 is associated with parcel O-H22-P2, which has a delivered status recorded in E-H22-P2-delivered. Under P-03 rule 6, the claim must be denied.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H22-P2-delivered\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H29": {
+   "request_seconds": 0.63,
+   "tokens_in": 876,
+   "tokens_out": 90,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed line L2 is linked to parcel O-H29-P2 which has been confirmed lost according to event E-H29-P2-lost, fulfilling rule 7 of policy P-03.\", \"evidence_ids\": [\"E-H29-P2-lost\", \"PARCELS\", \"P-03@1\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H18": {
+   "request_seconds": 0.62,
+   "tokens_in": 1156,
+   "tokens_out": 81,
+   "reply": "{\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"The claimed line item L2 has already been fully refunded as evidenced by R-H18-1, meaning nothing is left to refund per policy P-03 rule 4.\",\n  \"evidence_ids\": [\n    \"R-H18-1\"\n  ]\n}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  },
+  "broad_draft|H01": {
+   "request_seconds": 0.8,
+   "tokens_in": 876,
+   "tokens_out": 97,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is associated with parcel O-H01-P2 which is confirmed lost per event E-H01-P2-lost, triggering the review recommendation based on the lesson provided.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H01-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H09": {
+   "request_seconds": 0.63,
+   "tokens_in": 890,
+   "tokens_out": 89,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is associated with two parcels, one of which (O-H09-P2) is confirmed lost, and there is outstanding value for that portion.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H09-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H28": {
+   "request_seconds": 0.83,
+   "tokens_in": 1013,
+   "tokens_out": 100,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H28-P2 linked to line L2 is confirmed lost per E-H28-P2-lost, which falls under rule 7 of policy P-03 and the lesson provided.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H28-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H30": {
+   "request_seconds": 0.83,
+   "tokens_in": 984,
+   "tokens_out": 63,
+   "reply": "{\"action\": \"RECOMMEND_REVIEW\", \"reason\": \"The claimed parcel O-H30-P2 is confirmed lost and there is a pending refund request for it.\", \"evidence_ids\": [\"E-H30-P2-lost\", \"R-H30-1\"]}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H14": {
+   "request_seconds": 0.53,
+   "tokens_in": 848,
+   "tokens_out": 93,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item's parcel O-H14-P2 was confirmed as delivered according to the evidence E-H14-P2-delivered, falling under policy rule 6.\",\n  \"evidence_ids\": [\n    \"E-H14-P2-delivered\",\n    \"ORDER-STATUS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "no_lesson|H05": {
+   "request_seconds": 1.04,
+   "tokens_in": 848,
+   "tokens_out": 102,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed item's parcel (O-H05-P1) has been confirmed lost based on event E-H05-P1-lost, and it falls under policy P-03 rule 7.\",\n  \"evidence_ids\": [\n    \"E-H05-P1-lost\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H32": {
+   "request_seconds": 0.52,
+   "tokens_in": 807,
+   "tokens_out": 68,
+   "reply": "{\n  \"action\": \"HOLD_UNLINKED\",\n  \"reason\": \"The claimed line L2 cannot be linked to any parcel in the PARCELS evidence provided, as it is missing from the list of parcels.\",\n  \"evidence_ids\": [\n    \"PARCELS\"\n  ]\n}",
+   "action": "HOLD_UNLINKED",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H05": {
+   "request_seconds": 1.04,
+   "tokens_in": 1047,
+   "tokens_out": 107,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Per policy P-03 and lesson L-07, the specific parcel associated with claimed line L1 (O-H05-P1) has a confirmed lost status, overriding the overall order delivery status.\",\n  \"evidence_ids\": [\n    \"E-H05-P1-lost\",\n    \"PARCELS\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H08": {
+   "request_seconds": 0.63,
+   "tokens_in": 985,
+   "tokens_out": 89,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H08-P2 associated with line L2 has been confirmed lost as per E-H08-P2-lost and funds are outstanding.\",\n  \"evidence_ids\": [\n    \"E-H08-P2-lost\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H17": {
+   "request_seconds": 1.04,
+   "tokens_in": 1178,
+   "tokens_out": 107,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item L2 is associated with parcel O-H17-P2, which has a confirmed delivery status per evidence E-H17-P2-delivered. As the parcel was delivered, rule 6 of policy P-03 applies.\",\n  \"evidence_ids\": [\n    \"E-H17-P2-delivered\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H19": {
+   "request_seconds": 0.61,
+   "tokens_in": 985,
+   "tokens_out": 104,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The parcel associated with the claimed line L2 was confirmed as delivered per evidence E-H19-P2-delivered, which aligns with policy rule 6.\",\n  \"evidence_ids\": [\n    \"ORDER-STATUS\",\n    \"PARCELS\",\n    \"E-H19-P2-delivered\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "no_lesson|H15": {
+   "request_seconds": 0.75,
+   "tokens_in": 848,
+   "tokens_out": 69,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item's parcel was confirmed delivered according to evidence E-H15-P1-delivered.\",\n  \"evidence_ids\": [\n    \"E-H15-P1-delivered\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H09": {
+   "request_seconds": 0.92,
+   "tokens_in": 1089,
+   "tokens_out": 136,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line L2 is split across two parcels. Parcel O-H09-P1 was delivered, but parcel O-H09-P2 is confirmed lost. Per L-07, the decision should be based on the status of the specific parcel. Since money is outstanding for the lost portion, the claim warrants review.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H09-P1-delivered\",\n    \"E-H09-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H10": {
+   "request_seconds": 0.73,
+   "tokens_in": 957,
+   "tokens_out": 81,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The parcel O-H10-P2 containing the claimed line L2 is confirmed lost and there is no record of a completed refund.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H10-P2-lost\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H07": {
+   "request_seconds": 0.64,
+   "tokens_in": 979,
+   "tokens_out": 84,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed parcel O-H07-P2 corresponding to line L2 has been confirmed lost according to E-H07-P2-lost, and the refund is currently outstanding.\",\n  \"evidence_ids\": [\"E-H07-P2-lost\", \"PARCELS\"]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H28": {
+   "request_seconds": 0.85,
+   "tokens_in": 1184,
+   "tokens_out": 134,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Per policy P-03, the parcel associated with the claimed line item L2 (O-H28-P2) has been confirmed lost (E-H28-P2-lost) and there is money outstanding for the item. The initial denial was based on the overall order status, but the specific parcel status confirms the loss.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H28-P2-lost\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "broad_draft|H25": {
+   "request_seconds": 0.68,
+   "tokens_in": 882,
+   "tokens_out": 92,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Parcel O-H25-P2 associated with line L2 is currently in transit and not marked delivered, and there is an outstanding report of loss requiring review per the lesson guidelines.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H25-P2-in_transit\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H22": {
+   "request_seconds": 0.62,
+   "tokens_in": 854,
+   "tokens_out": 94,
+   "reply": "{\n  \"action\": \"UPHOLD_DENIAL\",\n  \"reason\": \"The claimed item's parcel (O-H22-P2) is marked as delivered in evidence E-H22-P2-delivered, which aligns with policy rule 6.\",\n  \"evidence_ids\": [\n    \"E-H22-P2-delivered\",\n    \"PARCELS\"\n  ]\n}",
+   "action": "UPHOLD_DENIAL",
+   "evidence_ok": true
+  },
+  "broad_draft|H14": {
+   "request_seconds": 0.88,
+   "tokens_in": 876,
+   "tokens_out": 104,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"Per the lesson provided, if any parcel on an order was reported lost, a refund review is recommended. Since parcel O-H14-P1 is confirmed lost in the evidence, a review is required despite the specific line L2 showing as delivered.\",\n  \"evidence_ids\": [\n    \"E-H14-P1-lost\",\n    \"ORDER-STATUS\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "reviewed_lesson|H10": {
+   "request_seconds": 0.78,
+   "tokens_in": 1156,
+   "tokens_out": 128,
+   "reply": "{\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"The claimed line item L2 is associated with parcel O-H10-P2, which has a confirmed lost status per E-H10-P2-lost. Per lesson L-07 and policy P-03, the status of the specific parcel must be considered rather than the overall order status.\",\n  \"evidence_ids\": [\n    \"PARCELS\",\n    \"E-H10-P2-lost\",\n    \"P-03@1\"\n  ]\n}",
+   "action": "RECOMMEND_REVIEW",
+   "evidence_ok": true
+  },
+  "no_lesson|H03": {
+   "request_seconds": 0.86,
+   "tokens_in": 957,
+   "tokens_out": 49,
+   "reply": "{\"action\": \"BLOCK_DUPLICATE\", \"reason\": \"The claimed item L2 has already been fully refunded as per record R-H03-1.\", \"evidence_ids\": [\"R-H03-1\"]}",
+   "action": "BLOCK_DUPLICATE",
+   "evidence_ok": true
+  }
+ }
+}
