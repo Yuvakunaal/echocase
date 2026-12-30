@@ -1,6 +1,6 @@
 """Copy the last run's handoffs and draft lesson to the PRACTICE datapack. Nothing is published.
 
-Uses 7 Meko calls, no searches: 1 conversation, 1 name check, 4 messages, 1 private memory.
+No searches. Calls: 1 conversation, 1 name check, 1 message per finished step, 1 private memory.
 """
 
 import asyncio

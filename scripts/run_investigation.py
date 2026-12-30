@@ -2,6 +2,7 @@
 
 Normally 3. It does not try again after a failure.
 To continue a failed run from its last finished step: add  --resume <run id>
+To revise a lesson that failed its checks (1 request, 2 at most): add  --revise <run id>
 """
 
 import json
@@ -19,7 +20,11 @@ sys.path[:0] = [str(ROOT), str(ROOT / "packages" / "domain"), str(ROOT / "apps" 
 from db.load_case import load_case  # noqa: E402
 from echocase_agents.diary import PostgresDiary  # noqa: E402
 from echocase_agents.model import GeminiModel  # noqa: E402
-from echocase_agents.workflow import investigate_case, postgres_saver  # noqa: E402
+from echocase_agents.workflow import (  # noqa: E402
+    investigate_case,
+    postgres_saver,
+    revise_lesson,
+)
 
 LIMIT = 6
 TICKET = ("My keyboard never arrived, only the headphones did. "
@@ -31,7 +36,8 @@ def main() -> None:
     url, key = os.environ.get("DATABASE_URL"), os.environ.get("GEMINI_API_KEY")
     if not (url and key):
         sys.exit("Missing in .env: DATABASE_URL or GEMINI_API_KEY")
-    resume = sys.argv[2] if sys.argv[1:2] == ["--resume"] and len(sys.argv) == 3 else None
+    option = sys.argv[1] if len(sys.argv) == 3 else None
+    resume = sys.argv[2] if option in ("--resume", "--revise") else None
     if sys.argv[1:] and not resume:
         sys.exit(__doc__)
     case_id = f"case-{uuid.uuid4().hex[:8]}"
@@ -48,8 +54,11 @@ def main() -> None:
                 sys.exit(f"No saved run {resume}")
             case_id = found[0]
         try:
-            state = investigate_case(case, TICKET, model, diary, saver,
-                                     case_id=case_id, run_id=run_id)
+            if option == "--revise":
+                state = revise_lesson(run_id, model, diary, saver)
+            else:
+                state = investigate_case(case, TICKET, model, diary, saver,
+                                         case_id=case_id, run_id=run_id)
         except Exception as error:
             message = str(error).replace(key, "<key>")
             print("Gemini requests used:", model.requests)

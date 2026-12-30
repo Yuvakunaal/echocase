@@ -11,7 +11,7 @@ from echocase_agents.challenge import check_draft, run_challenges
 from echocase_agents.contracts import Handoff, LessonDraft, validate_handoff
 from echocase_agents.diary import MemoryDiary, PostgresDiary
 from echocase_agents.model import FakeModel
-from echocase_agents.workflow import HandoffError, investigate_case
+from echocase_agents.workflow import HandoffError, investigate_case, revise_lesson
 from langgraph.checkpoint.memory import InMemorySaver
 
 from tests.test_policy_p03 import priya
@@ -212,3 +212,32 @@ def test_lesson_expiry_counts_from_the_day_it_is_drafted():
 
     lesson = run(fake())["lesson"]
     assert lesson["expires_on"] == str(date.today() + timedelta(days=180))
+
+
+def test_a_failed_lesson_is_revised_as_a_new_version():
+    # Section 24: fail the counterexample suite, revise, and repeat.
+    broad = {**LESSON, "exclusions": ["OPEN_REPLACEMENT", "CONFLICTING_EVIDENCE"]}
+    model = fake(learning_agent=[broad, LESSON])
+    diary, saver = MemoryDiary(), InMemorySaver()
+    assert run(model, diary=diary, saver=saver)["status"] == "needs_revision"
+    model.calls.clear()
+
+    result = revise_lesson("run-1", model, diary, saver)
+    assert model.roles_called() == ["learning_agent"]  # earlier steps are not repeated
+    assert "PREVIOUS_SETTLEMENT" in model.prompts[-1]  # it was told what was wrong
+    assert result["status"] == "drafted"
+    assert (result["lesson"]["version"], result["lesson"]["state"]) == (2, "DRAFT")
+    versions = [e["payload"]["lesson"]["version"] for e in diary.events
+                if e["role"] == "learning_agent" and e["kind"] == "output"]
+    assert versions == [1, 2]  # version 1 is kept
+    with pytest.raises(ValueError):
+        revise_lesson("run-1", model, diary, saver)  # nothing left to revise
+
+
+def test_only_one_revision_is_allowed():
+    broad = {**LESSON, "exclusions": []}
+    model, diary, saver = fake(learning_agent=[broad]), MemoryDiary(), InMemorySaver()
+    run(model, diary=diary, saver=saver)
+    assert revise_lesson("run-1", model, diary, saver)["status"] == "needs_revision"
+    with pytest.raises(ValueError):
+        revise_lesson("run-1", model, diary, saver)

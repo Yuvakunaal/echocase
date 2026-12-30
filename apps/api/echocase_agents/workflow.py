@@ -174,6 +174,10 @@ def build_graph(model, diary, saver):
             [{k: r[k] for k in ("variant", "observed")} for r in state["challenge"]])
         extra = (f"Investigation: {json.dumps(state['investigation'])}\n"
                  f"Challenge results from the rules: {results}\n")
+        earlier = state.get("lesson")
+        if earlier:
+            extra += (f"Your earlier draft was refused: {json.dumps(state['problems'])}\n"
+                      f"Earlier draft: {json.dumps(earlier)}\nWrite a corrected draft.\n")
         draft = ask(state, "learning_agent", LessonDraft, records, extra)
         rows = run_challenges(case, draft)
         problems = check_draft(draft, rows)
@@ -184,7 +188,7 @@ def build_graph(model, diary, saver):
             problems.append("Does not cite the carrier's loss record for the claimed item")
         lesson = draft.model_dump(mode="json")
         lesson.update(
-            version=1, state="DRAFT",
+            version=earlier["version"] + 1 if earlier else 1, state="DRAFT",
             expires_on=str(date.fromisoformat(state["drafted_on"])
                            + timedelta(days=draft.expires_after_days)),
         )
@@ -220,6 +224,20 @@ def postgres_saver(url: str):
         saver = PostgresSaver(connection)
         saver.setup()
         yield saver
+
+
+def revise_lesson(run_id: str, model, diary, saver) -> dict:
+    """Ask the learning agent once more, for a draft that failed its checks."""
+    graph = build_graph(model, diary, saver)
+    config = {"configurable": {"thread_id": run_id}}
+    saved = graph.get_state(config)
+    waiting = saved.next == ("learning_agent",)  # a revision that stopped part way
+    lesson = saved.values.get("lesson")
+    if not waiting:
+        if saved.values.get("status") != "needs_revision" or lesson["version"] >= 2:
+            raise ValueError("Only a first draft that failed its checks can be revised")
+        graph.update_state(config, {"status": "running"}, as_node="challenger")
+    return graph.invoke(None, config, durability="sync")
 
 
 def investigate_case(case: p03.Case, ticket: str, model, diary, saver,
