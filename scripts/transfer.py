@@ -1,11 +1,11 @@
 """Approve a lesson and pass it to the second account.
 
-echocase-practice is private: drafts and traces. Only an approved lesson goes into
-echocase-shared-practice, which the second account can read.
+echocase-private-practice holds drafts and traces. Only an approved lesson goes into
+echocase-shared-practice. echocase-practice is the old area the second account can still read.
 
 prepare                put the drafted lesson in the register   (no Gemini, no Meko)
 show                   print the exact text and its check code  (no Gemini, no Meko)
-check                  what can the second account see?         (about 21 Meko calls)
+check                  what can the second account see?         (about 28 Meko calls)
 approve <check code>   record the policy owner's yes            (no Gemini, no Meko)
 publish                publish the approved text                (about 9 Meko calls)
 fresh                  second account uses it on two cases      (2 Meko calls, 2 Gemini)
@@ -44,8 +44,10 @@ def need(name: str) -> str:
     return os.environ.get(name) or sys.exit(f"Missing in .env: {name}")
 
 
-PRIVATE, SHARED = "echocase-practice", "echocase-shared-practice"
-VARIABLES = {PRIVATE: "MEKO_PRACTICE_DATAPACK_ID", SHARED: "MEKO_SHARED_DATAPACK_ID"}
+PRIVATE, OLD, SHARED = ("echocase-private-practice", "echocase-practice",
+                        "echocase-shared-practice")
+VARIABLES = {PRIVATE: "MEKO_PRIVATE_DATAPACK_ID", OLD: "MEKO_PRACTICE_DATAPACK_ID",
+             SHARED: "MEKO_SHARED_DATAPACK_ID"}
 
 
 def datapack_id(name: str) -> str:
@@ -96,7 +98,7 @@ def show(db, log) -> None:
 def check(db, log) -> None:
     lesson = latest(db)
     draft = (DRAFT_MEMORY, DRAFT_CONVERSATION, DRAFT_AGENT)
-    for name in (PRIVATE, SHARED):
+    for name in (PRIVATE, OLD, SHARED):
         with signed_in("MEKO_VIEWER_API_KEY", name, log, db) as viewer:
             record = viewer.datapack()
             print(f"\n== second account, {name}: "
@@ -112,7 +114,7 @@ def check(db, log) -> None:
                 except RuntimeError as error:
                     print(f"  draft conversation by ID, no datapack named: refused: {error}")
     # The same tests from the first account must find the draft, or they prove nothing.
-    with signed_in("MEKO_API_KEY", PRIVATE, log) as owner:
+    with signed_in("MEKO_API_KEY", OLD, log) as owner:
         print("\n== control: first account, echocase-practice")
         owner.probes = lambda: (p for p in owner.probes_for(*draft) if p[0] != "shared list")
         for probe, outcome in isolation_report(owner, lesson)["outcomes"].items():

@@ -14,12 +14,19 @@ wrong name states the right one.
 
 | Datapack | Holds | Second account |
 | --- | --- | --- |
-| `echocase-practice` | Drafts, agent conversations, traces | No access |
+| `echocase-private-practice` | Drafts, agent conversations, traces | Never shared |
 | `echocase-shared-practice` | Approved lessons only | Viewer |
+| `echocase-practice` | Old test notes. No new drafts | Viewer (could not be removed) |
+
+The first plan was to remove the second account from `echocase-practice`. Meko offers no way to
+remove a member who has accepted, and no way for a member to leave. So, with the owner's
+approval, drafts moved to a new datapack and the one draft conversation
+(`Phase 04 investigation run-ebded440`) was deleted, after its trace was downloaded.
 
 **How it is enforced.** For the shared datapack the program allows reading, adding the exact
 text of an approved, current lesson, and promoting that note. Every other write is refused
 before it is sent, and no conversation is created there. Tests: `tests/test_shared_datapack.py`.
 
 **Limits.** This guards EchoCase's own programs, not someone writing through Meko's website or
-another tool. Meko may keep its own activity record of calls made against a datapack.
+another tool. Meko may keep its own activity record of calls made against a datapack. Nothing
+in the program can tell whether someone has shared the private datapack by hand.

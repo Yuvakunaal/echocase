@@ -1,4 +1,4 @@
-"""Copy the last run's handoffs and draft lesson to the PRACTICE datapack. Nothing is published.
+"""Copy the last run's handoffs and draft lesson to the PRIVATE datapack. Nothing is published.
 
 No searches. Calls: 1 conversation, 1 name check, 1 message per finished step, 1 private memory.
 """
@@ -35,7 +35,7 @@ def outputs() -> tuple[str, list[dict]]:
 
 async def record(session: ClientSession) -> None:
     run_id, steps = outputs()
-    practice = env("MEKO_PRACTICE_DATAPACK_ID")
+    practice = env("MEKO_PRIVATE_DATAPACK_ID")
     if practice == env("MEKO_DATAPACK_ID"):
         raise RuntimeError("Practice and real datapack ids are the same. Stopping.")
     drafts_allowed(practice, "")  # refuse the shared datapack before writing anything
@@ -44,8 +44,8 @@ async def record(session: ClientSession) -> None:
     conversation = created.get("conversation_id") or created.get("id")
     listed = await call(session, "datapack_list", {"conversation_id": conversation})
     name = str((find_record(listed, practice) or {}).get("datapack_name", ""))
-    if "practice" not in name:
-        raise RuntimeError(f"Not the practice datapack (found {name!r}). Stopping.")
+    if "private" not in name:
+        raise RuntimeError(f"Not the private datapack (found {name!r}). Stopping.")
     drafts_allowed(practice, name)
     for step in steps:
         reply = await call(session, "conversation_add_message", {
@@ -65,7 +65,7 @@ async def record(session: ClientSession) -> None:
 
 
 async def main() -> None:
-    require("MEKO_API_KEY", "MEKO_PRACTICE_DATAPACK_ID", "DATABASE_URL")
+    require("MEKO_API_KEY", "MEKO_PRIVATE_DATAPACK_ID", "DATABASE_URL")
     headers = {"Authorization": f"Bearer {env('MEKO_API_KEY')}",
                "User-Agent": "meko-mcp-installer/1.0"}
     async with httpx2.AsyncClient(headers=headers, timeout=httpx2.Timeout(30, read=300)) as http:
