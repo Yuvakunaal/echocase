@@ -68,4 +68,5 @@ class GeminiModel:
         )
         usage = response.usage_metadata
         return response.text or "", {
-            "in": usage.prompt_token_count, "out": usage.candidates_token_count}
+            "in": usage.prompt_token_count, "out": usage.candidates_token_count,
+            "seconds": round(time.monotonic() - self.last, 2)}  # the pause is not counted

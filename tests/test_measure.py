@@ -1,7 +1,10 @@
 """The lesson measurement, from docs/EchoCase.md section 19, with a pretend AI."""
 
+from types import SimpleNamespace
+
 from echocase_agents import measure
-from echocase_agents.model import FakeModel
+from echocase_agents import model as model_module
+from echocase_agents.model import FakeModel, GeminiModel
 
 from db.load_case import load_case
 from tests.test_history import KEY, SHOP, db  # noqa: F401
@@ -46,3 +49,30 @@ def test_scores_count_mistakes_and_bad_answers(db):  # noqa: F811
     bad = measure.ask(case, "no_lesson", None, FakeModel({"measure": ["not a form"]}))
     assert bad["action"] is None
     assert measure.score(CASES[:1], {CASES[0]["id"]: bad})["unreadable"] == [1, 1]
+
+
+def test_request_time_leaves_out_the_pause_between_requests(monkeypatch):
+    clock = [100.0]
+    monkeypatch.setattr(model_module.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(model_module.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+
+    def answer(**_):
+        clock[0] += 2.0  # the request itself takes two seconds
+        usage = SimpleNamespace(prompt_token_count=1, candidates_token_count=1)
+        return SimpleNamespace(text="{}", usage_metadata=usage)
+
+    model = GeminiModel.__new__(GeminiModel)
+    model.client = SimpleNamespace(models=SimpleNamespace(generate_content=answer))
+    model.types = SimpleNamespace(GenerateContentConfig=lambda **_: None)
+    model.limit, model.requests, model.last = 2, 0, 99.0  # so it has to pause first
+    _, usage = model.generate("measure", "prompt", measure.Answer)
+    assert usage["seconds"] == 2.0
+
+
+def test_answers_without_a_clean_time_are_not_averaged():
+    base = {"action": "UPHOLD_DENIAL", "evidence_ok": True, "tokens_in": 1, "tokens_out": 1}
+    answers = {CASES[0]["id"]: {**base, "seconds": 9.9},  # recorded with the pause in it
+               CASES[1]["id"]: {**base, "request_seconds": 2.0}}
+    result = measure.score(CASES[:2], answers)
+    assert (result["timed"], result["median_seconds"]) == (1, 2.0)
+    assert measure.score(CASES[:1], answers)["median_seconds"] is None

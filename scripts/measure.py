@@ -90,6 +90,7 @@ def report(saved: dict) -> None:
     lines += [f"| {label} | " + " | ".join(of(results[c][name]) for c in measure.CONDITIONS)
               + " |" for name, label in names.items()]
     for name, label in (("tokens_in", "Tokens in"), ("tokens_out", "Tokens out"),
+                        ("timed", "Requests timed"),
                         ("median_seconds", "Median seconds"), ("p95_seconds", "95th percentile")):
         lines.append(f"| {label} | " + " | ".join(
             str(results[c][name]) for c in measure.CONDITIONS) + " |")

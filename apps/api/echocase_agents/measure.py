@@ -7,7 +7,6 @@ case right by themselves. All cases are made up.
 import json
 import random
 import statistics
-import time
 from typing import Literal
 
 from .contracts import Strict
@@ -61,9 +60,8 @@ def prompt(case, condition: str, lesson: dict | None) -> str:
 
 def ask(case, condition: str, lesson: dict | None, model) -> dict:
     """One request, no repair: a bad answer is counted, not fixed."""
-    started = time.monotonic()
     reply, usage = model.generate("measure", prompt(case, condition, lesson), Answer)
-    result = {"seconds": round(time.monotonic() - started, 2), "tokens_in": usage["in"] or 0,
+    result = {"request_seconds": usage.get("seconds"), "tokens_in": usage["in"] or 0,
               "tokens_out": usage["out"] or 0, "reply": reply}
     try:
         answer = Answer.model_validate_json(reply)
@@ -83,7 +81,8 @@ def score(cases: list[dict], answers: dict[str, dict]) -> dict:
         return [sum(hit(c, a) for c, a in pool), len(pool)]
 
     said_review = [c for c, a in rows if a["action"] == "RECOMMEND_REVIEW"]
-    seconds = sorted(a["seconds"] for _, a in rows)
+    seconds = sorted(a["request_seconds"] for _, a in rows
+                     if a.get("request_seconds") is not None)
     return {
         "correct": count(lambda c: True, lambda c, a: a["action"] == c["expected"]),
         "unreadable": count(lambda c: True, lambda c, a: a["action"] is None),
@@ -98,6 +97,7 @@ def score(cases: list[dict], answers: dict[str, dict]) -> dict:
         "evidence_cited_properly": count(lambda c: True, lambda c, a: a["evidence_ok"]),
         "tokens_in": sum(a["tokens_in"] for _, a in rows),
         "tokens_out": sum(a["tokens_out"] for _, a in rows),
-        "median_seconds": round(statistics.median(seconds), 2) if seconds else 0,
-        "p95_seconds": seconds[int(0.95 * (len(seconds) - 1))] if seconds else 0,
+        "timed": len(seconds),
+        "median_seconds": round(statistics.median(seconds), 2) if seconds else None,
+        "p95_seconds": seconds[int(0.95 * (len(seconds) - 1))] if seconds else None,
     }
