@@ -5,6 +5,21 @@ other customers affected by the same mistake. All data is made up. No money move
 
 **Status:** under construction. The specification is in [docs/EchoCase.md](docs/EchoCase.md).
 
+## Start the app
+
+You need [uv](https://docs.astral.sh/uv/), PostgreSQL 14 or newer, and Node with
+[pnpm](https://pnpm.io/). The first time, also run `cp -n .env.example .env`.
+
+```bash
+uv run python scripts/start.py
+```
+
+Then open <http://127.0.0.1:8000> and choose **Support reviewer**. Press Ctrl+C to stop.
+
+It runs on your computer only and uses saved, made-up records. It calls neither Gemini nor
+Meko, and the web page holds no keys or database address. The sign-in is for the demo and has
+no password. A decision, once recorded, cannot be edited.
+
 ## Set up the database
 
 You need [uv](https://docs.astral.sh/uv/) and PostgreSQL 14 or newer
