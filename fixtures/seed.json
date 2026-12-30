@@ -1,0 +1,310 @@
+{
+ "merchants": [
+  {
+   "merchant_id": "m-demo",
+   "name": "Demo Gadgets (fictional)",
+   "business_time_zone": "Asia/Kolkata"
+  }
+ ],
+ "policies": [
+  {
+   "merchant_id": "m-demo",
+   "policy_id": "P-03",
+   "version": 1,
+   "region": "IN",
+   "effective_from": "2025-12-31T18:30:00Z",
+   "effective_until": null,
+   "rules": {
+    "priority": [
+     "HOLD_UNLINKED",
+     "ROUTE_POLICY_OWNER",
+     "HOLD_RECONCILIATION",
+     "BLOCK_DUPLICATE",
+     "REQUEST_EVIDENCE",
+     "UPHOLD_DENIAL",
+     "RECOMMEND_REVIEW"
+    ]
+   }
+  }
+ ],
+ "orders": [
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-104",
+   "customer_ref": "C-104",
+   "region": "IN",
+   "currency": "INR",
+   "status": "delivered",
+   "paid_paise": 1299800,
+   "placed_at": "2026-11-01T08:00:00Z"
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-105",
+   "customer_ref": "C-105",
+   "region": "IN",
+   "currency": "INR",
+   "status": "delivered",
+   "paid_paise": 1299800,
+   "placed_at": "2026-11-01T08:00:00Z"
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-106",
+   "customer_ref": "C-106",
+   "region": "IN",
+   "currency": "INR",
+   "status": "delivered",
+   "paid_paise": 1299800,
+   "placed_at": "2026-11-01T08:00:00Z"
+  }
+ ],
+ "order_items": [
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-104",
+   "line_id": "L1",
+   "product": "headphones",
+   "quantity": 1,
+   "allocated_paid_paise": 499900
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-104",
+   "line_id": "L2",
+   "product": "keyboard",
+   "quantity": 1,
+   "allocated_paid_paise": 799900
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-105",
+   "line_id": "L1",
+   "product": "headphones",
+   "quantity": 1,
+   "allocated_paid_paise": 499900
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-105",
+   "line_id": "L2",
+   "product": "keyboard",
+   "quantity": 1,
+   "allocated_paid_paise": 799900
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-106",
+   "line_id": "L1",
+   "product": "headphones",
+   "quantity": 1,
+   "allocated_paid_paise": 499900
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-106",
+   "line_id": "L2",
+   "product": "keyboard",
+   "quantity": 1,
+   "allocated_paid_paise": 799900
+  }
+ ],
+ "shipments": [
+  {
+   "merchant_id": "m-demo",
+   "parcel_id": "O-104-S-1",
+   "order_id": "O-104"
+  },
+  {
+   "merchant_id": "m-demo",
+   "parcel_id": "O-104-S-2",
+   "order_id": "O-104"
+  },
+  {
+   "merchant_id": "m-demo",
+   "parcel_id": "O-105-S-1",
+   "order_id": "O-105"
+  },
+  {
+   "merchant_id": "m-demo",
+   "parcel_id": "O-105-S-2",
+   "order_id": "O-105"
+  },
+  {
+   "merchant_id": "m-demo",
+   "parcel_id": "O-106-S-1",
+   "order_id": "O-106"
+  },
+  {
+   "merchant_id": "m-demo",
+   "parcel_id": "O-106-S-2",
+   "order_id": "O-106"
+  }
+ ],
+ "shipment_allocations": [
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-104",
+   "parcel_id": "O-104-S-1",
+   "line_id": "L1",
+   "quantity": 1
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-104",
+   "parcel_id": "O-104-S-2",
+   "line_id": "L2",
+   "quantity": 1
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-105",
+   "parcel_id": "O-105-S-1",
+   "line_id": "L1",
+   "quantity": 1
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-105",
+   "parcel_id": "O-105-S-2",
+   "line_id": "L2",
+   "quantity": 1
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-106",
+   "parcel_id": "O-106-S-1",
+   "line_id": "L1",
+   "quantity": 1
+  },
+  {
+   "merchant_id": "m-demo",
+   "order_id": "O-106",
+   "parcel_id": "O-106-S-2",
+   "line_id": "L2",
+   "quantity": 1
+  }
+ ],
+ "carrier_events": [
+  {
+   "merchant_id": "m-demo",
+   "source_event_id": "E-O-104-1-delivered",
+   "parcel_id": "O-104-S-1",
+   "status": "delivered",
+   "occurred_at": "2026-11-05T09:00:00Z",
+   "received_at": "2026-11-05T09:05:00Z"
+  },
+  {
+   "merchant_id": "m-demo",
+   "source_event_id": "E-O-105-1-delivered",
+   "parcel_id": "O-105-S-1",
+   "status": "delivered",
+   "occurred_at": "2026-11-05T09:00:00Z",
+   "received_at": "2026-11-05T09:05:00Z"
+  },
+  {
+   "merchant_id": "m-demo",
+   "source_event_id": "E-O-106-1-delivered",
+   "parcel_id": "O-106-S-1",
+   "status": "delivered",
+   "occurred_at": "2026-11-05T09:00:00Z",
+   "received_at": "2026-11-05T09:05:00Z"
+  },
+  {
+   "merchant_id": "m-demo",
+   "source_event_id": "E-O-104-2-lost",
+   "parcel_id": "O-104-S-2",
+   "status": "lost",
+   "occurred_at": "2026-11-06T10:00:00Z",
+   "received_at": "2026-11-06T10:10:00Z"
+  },
+  {
+   "merchant_id": "m-demo",
+   "source_event_id": "E-O-105-2-lost",
+   "parcel_id": "O-105-S-2",
+   "status": "lost",
+   "occurred_at": "2026-11-06T10:00:00Z",
+   "received_at": "2026-11-06T10:10:00Z"
+  },
+  {
+   "merchant_id": "m-demo",
+   "source_event_id": "E-O-106-2-in_transit",
+   "parcel_id": "O-106-S-2",
+   "status": "in_transit",
+   "occurred_at": "2026-11-06T10:00:00Z",
+   "received_at": "2026-11-06T10:10:00Z"
+  }
+ ],
+ "refunds": [
+  {
+   "merchant_id": "m-demo",
+   "idempotency_key": "R-105-L2",
+   "order_id": "O-105",
+   "line_id": "L2",
+   "units": 1,
+   "status": "settled",
+   "amount_paise": 799900,
+   "provider_reference": "FAKE-REF-105",
+   "recorded_at": "2026-11-07T12:00:00Z"
+  }
+ ],
+ "decisions": [
+  {
+   "merchant_id": "m-demo",
+   "decision_id": "D-104",
+   "order_id": "O-104",
+   "line_id": "L2",
+   "decided_at": "2026-11-08T06:30:00Z",
+   "outcome": "denied",
+   "reason_code": "ORDER_STATUS_DELIVERED",
+   "policy_id": "P-03",
+   "policy_version": 1,
+   "evidence_snapshot": {
+    "order_status": "delivered",
+    "carrier_events_available": [
+     "E-O-104-1-delivered",
+     "E-O-104-2-lost"
+    ],
+    "carrier_events_checked": []
+   }
+  },
+  {
+   "merchant_id": "m-demo",
+   "decision_id": "D-105",
+   "order_id": "O-105",
+   "line_id": "L2",
+   "decided_at": "2026-11-08T06:30:00Z",
+   "outcome": "denied",
+   "reason_code": "ORDER_STATUS_DELIVERED",
+   "policy_id": "P-03",
+   "policy_version": 1,
+   "evidence_snapshot": {
+    "order_status": "delivered",
+    "carrier_events_available": [
+     "E-O-105-1-delivered",
+     "E-O-105-2-lost"
+    ],
+    "carrier_events_checked": []
+   }
+  },
+  {
+   "merchant_id": "m-demo",
+   "decision_id": "D-106",
+   "order_id": "O-106",
+   "line_id": "L2",
+   "decided_at": "2026-11-08T06:30:00Z",
+   "outcome": "denied",
+   "reason_code": "ORDER_STATUS_DELIVERED",
+   "policy_id": "P-03",
+   "policy_version": 1,
+   "evidence_snapshot": {
+    "order_status": "delivered",
+    "carrier_events_available": [
+     "E-O-106-1-delivered",
+     "E-O-106-2-in_transit"
+    ],
+    "carrier_events_checked": []
+   }
+  }
+ ]
+}

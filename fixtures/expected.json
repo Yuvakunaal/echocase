@@ -1,0 +1,23 @@
+{
+ "note": "Expected answers written from the P-03 rules, not from program output.",
+ "cases": [
+  {
+   "decision_id": "D-104",
+   "story": "keyboard lost, no refund",
+   "action": "RECOMMEND_REVIEW",
+   "amount_paise": 799900
+  },
+  {
+   "decision_id": "D-105",
+   "story": "keyboard lost, already refunded",
+   "action": "BLOCK_DUPLICATE",
+   "amount_paise": 0
+  },
+  {
+   "decision_id": "D-106",
+   "story": "keyboard only in transit",
+   "action": "REQUEST_EVIDENCE",
+   "amount_paise": 0
+  }
+ ]
+}
