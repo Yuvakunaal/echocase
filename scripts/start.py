@@ -33,6 +33,8 @@ def main() -> None:
     run(python, "-m", "alembic", "upgrade", "head")
     run(python, "db/seed.py")
     run(python, "db/seed_history.py")
+    run(python, "db/seed_lesson.py")
+    run(python, "scripts/review_history.py", "review")  # rules only; already done: no change
     run(pnpm, "install", "--silent", cwd=WEB)
     run(pnpm, "build", cwd=WEB)
     print(f"\nEchoCase is ready: open http://{ADDRESS}:{PORT}\n", flush=True)

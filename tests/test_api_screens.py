@@ -14,10 +14,10 @@ from echocase_agents.review import run_batch
 from echocase_api.app import create_app
 from fastapi.testclient import TestClient
 
+from tests.test_agents import URL
 from tests.test_api import client_on, sign_in
 from tests.test_history import KEY
 from tests.test_history import URL as HISTORY_URL
-from tests.test_agents import URL
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = json.loads((ROOT / "fixtures/saved_lesson.json").read_text())["content"]

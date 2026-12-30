@@ -10,15 +10,20 @@ import secrets
 from pathlib import Path
 from typing import Literal
 
-from db.load_case import load_case
+from echocase_agents import lessons
 from echocase_agents.audit import short_answer
+from echocase_agents.challenge import run_challenges
+from echocase_agents.contracts import LessonDraft
 from echocase_agents.evidence import evidence
-from echocase_agents.review import replay, work_list
+from echocase_agents.review import replay, summary, work_list
 from fastapi import Depends, FastAPI, Header, HTTPException, Response
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from db.load_case import load_case
+
+REPORTS = Path(__file__).resolve().parents[3] / "docs" / "reports"
 SHOPS = ("m-demo", "m-history")  # the made-up shops this demo may read
 USERS = {"reviewer": ("reviewer", "Support reviewer"), "owner": ("policy_owner", "Lesson owner")}
 
@@ -41,6 +46,14 @@ class Resolve(BaseModel):
         if not value.strip():
             raise ValueError("Please write a reason")
         return value.strip()
+
+
+class LessonDecision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    version: int
+    content_hash: str
+    approve: bool
 
 
 def rows(db, sql: str, *args) -> list[dict]:
@@ -122,7 +135,54 @@ def case_view(db, decision: dict) -> dict:
     }
 
 
-def create_app(get_db, static_dir: Path | None = None) -> FastAPI:
+def replay_view(db, batch: str) -> dict:
+    """Saved results only. A batch that was never run is "not available", not zero."""
+    if not db.execute("SELECT 1 FROM review_batches WHERE batch_id = %s", (batch,)).fetchone():
+        return {"available": False}
+    found = rows(db, "SELECT r.decision_id, r.data, i.product, a.action AS decided "
+                     "FROM review_results r JOIN review_batches b USING (batch_id) "
+                     "JOIN order_items i ON (i.merchant_id, i.order_id, i.line_id) = "
+                     "(b.merchant_id, r.order_id, r.line_id) "
+                     "LEFT JOIN appeal_reviews a ON (a.merchant_id, a.decision_id) = "
+                     "(b.merchant_id, r.decision_id) "
+                     "WHERE r.batch_id = %s ORDER BY r.decision_id", batch)
+    listed = [{
+        "decision_id": r["decision_id"], "product": r["product"], "group": r["data"]["group"],
+        "then": r["data"]["then"]["action"], "now": r["data"]["now"]["action"],
+        "amount_paise": r["data"]["now"]["amount_paise"],
+        "needs_person": r["data"]["needs_person"],
+        "open_new_review": r["data"]["open_new_review"], "decided": r["decided"],
+    } for r in found]
+    counts = summary(db, batch)
+    keep = ("data", "batch", "searched", "to_do", "done", "complete", "reviewed", "groups",
+            "outstanding_paise")
+    return {k: counts[k] for k in keep} | {"available": True, "rows": listed}
+
+
+def lesson_view(db, lesson_id: str, version: int, role: str) -> dict:
+    lesson = lessons.find(db, lesson_id, version)
+    approval = rows(db, "SELECT approver, approved, decided_at FROM lesson_approvals "
+                        "WHERE lesson_id = %s AND version = %s", lesson_id, version)
+    approval = approval[0] | {"decided_at": approval[0]["decided_at"].isoformat()} \
+        if approval else None
+    published = db.execute("SELECT 1 FROM lesson_outbox WHERE lesson_id = %s AND version = %s "
+                           "AND state = 'verified'", (lesson_id, version)).fetchone()
+    draft = LessonDraft.model_validate(
+        {k: v for k, v in lesson.content.items() if k in LessonDraft.model_fields})
+    source = load_case(db, "m-demo", "D-104")  # the case the lesson came from
+    return {
+        "data": "MADE-UP", "lesson_id": lesson_id, "version": version,
+        "content_hash": lesson.content_hash, "title": draft.title, "rule": draft.rule,
+        "policy": draft.applies_to_policy, "exclusions": list(draft.exclusions),
+        "several_parcels_only": draft.requires_multiple_parcels,
+        "expires_on": lesson.content["expires_on"], "approval": approval,
+        "unusable": lessons.why_unusable(db, lesson_id, version), "published": bool(published),
+        "can_decide": role == "policy_owner" and approval is None,
+        "examples": run_challenges(source, draft),
+    }
+
+
+def create_app(get_db, static_dir: Path | None = None, batch: str = "history-1") -> FastAPI:
     app = FastAPI(title="EchoCase", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     sessions: dict[str, str] = {}
@@ -180,6 +240,43 @@ def create_app(get_db, static_dir: Path | None = None) -> FastAPI:
                 (decision["merchant_id"], decision_id, body.action, body.reason,
                  USERS[user][1], view["version"], view["now"]["amount_paise"], body.key))
             return case_view(db, decision)
+
+    @app.get("/v1/replay")
+    def replayed(user: str = Depends(signed_in), db=Depends(get_db)):
+        return replay_view(db, batch)
+
+    @app.get("/v1/lessons")
+    def lesson_list(user: str = Depends(signed_in), db=Depends(get_db)):
+        latest = rows(db, "SELECT lesson_id, max(version) AS version FROM lessons "
+                          "GROUP BY lesson_id ORDER BY lesson_id")
+        return [lesson_view(db, r["lesson_id"], r["version"], USERS[user][0]) for r in latest]
+
+    @app.post("/v1/lessons/{lesson_id}/decide", status_code=201)
+    def decide_lesson(lesson_id: str, body: LessonDecision, user: str = Depends(signed_in),
+                      db=Depends(get_db)):
+        role, name = USERS[user]
+        if role != "policy_owner":
+            raise HTTPException(403, "Only the lesson owner can approve a lesson")
+        try:
+            lessons.decide(db, lesson_id, body.version, body.content_hash, name, role,
+                           body.approve)
+        except lessons.Refused as refused:
+            raise HTTPException(409, str(refused)) from refused
+        return lesson_view(db, lesson_id, body.version, role)
+
+    def report_files() -> dict[str, Path]:
+        return {path.stem: path for path in sorted(REPORTS.glob("*.md"))}
+
+    @app.get("/v1/reports")
+    def reports(user: str = Depends(signed_in)):
+        return [{"case": case} for case in report_files()]
+
+    @app.get("/v1/reports/{case}")
+    def report(case: str, user: str = Depends(signed_in)):
+        path = report_files().get(case)  # only names that are in the folder
+        if not path:
+            raise HTTPException(404, "No such report")
+        return {"case": case, "markdown": path.read_text()}
 
     if static_dir and static_dir.is_dir():
         app.mount("/", StaticFiles(directory=static_dir, html=True), name="web")
