@@ -1,15 +1,19 @@
-"""Approve a lesson and pass it to the second account. Practice datapack only.
+"""Approve a lesson and pass it to the second account.
+
+echocase-practice is private: drafts and traces. Only an approved lesson goes into
+echocase-shared-practice, which the second account can read.
 
 prepare                put the drafted lesson in the register   (no Gemini, no Meko)
 show                   print the exact text and its check code  (no Gemini, no Meko)
-check                  can the second account see it?           (9 Meko calls)
+check                  what can the second account see?         (about 21 Meko calls)
 approve <check code>   record the policy owner's yes            (no Gemini, no Meko)
-publish                publish the approved text                (about 11 Meko calls)
-fresh                  second account uses it on two cases      (3 Meko calls, 2 Gemini)
+publish                publish the approved text                (about 9 Meko calls)
+fresh                  second account uses it on two cases      (2 Meko calls, 2 Gemini)
 """
 
 import os
 import sys
+import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -40,19 +44,32 @@ def need(name: str) -> str:
     return os.environ.get(name) or sys.exit(f"Missing in .env: {name}")
 
 
+PRIVATE, SHARED = "echocase-practice", "echocase-shared-practice"
+VARIABLES = {PRIVATE: "MEKO_PRACTICE_DATAPACK_ID", SHARED: "MEKO_SHARED_DATAPACK_ID"}
+
+
+def datapack_id(name: str) -> str:
+    value = need(VARIABLES[name])
+    others = [os.environ.get(v) for n, v in VARIABLES.items() if n != name]
+    if value in [*others, os.environ.get("MEKO_DATAPACK_ID")]:
+        sys.exit(f"{VARIABLES[name]} is the same as another datapack id. Stopping.")
+    return value
+
+
 @contextmanager
-def practice(key_name: str, agent: str, log: list[str]):
-    datapack = need("MEKO_PRACTICE_DATAPACK_ID")
-    if datapack == os.environ.get("MEKO_DATAPACK_ID"):
-        sys.exit("Practice and real datapack ids are the same. Stopping.")
-    with account(need(key_name), datapack, agent, log) as meko:
-        meko.open("Phase 05 transfer")
-        record = meko.datapack()
-        if "practice" not in str(record.get("datapack_name", "")):
-            sys.exit(f"Not the practice datapack, or no access: {record}")
-        shown = {k: v for k, v in record.items() if k not in ("description", "datapack_id", "id")}
-        print(f"{key_name.replace('_API_KEY', '')} account sees: {shown}")
+def signed_in(key_name: str, name: str, log: list[str], db=None):
+    """Open one account on one datapack. No conversation is created."""
+    guard = (lambda text: lessons.is_publishable(db, text)) if name == SHARED else None
+    with account(need(key_name), datapack_id(name), "echocase-transfer", log, guard) as meko:
+        meko.conversation = uuid.uuid4().hex
         yield meko
+
+
+def require_datapack(meko, name: str, grant: str) -> dict:
+    record = meko.datapack()
+    if record.get("datapack_name") != name or record.get("grant") != grant:
+        sys.exit(f"Expected {grant} access to {name}, but Meko shows: {record or 'no access'}")
+    return record
 
 
 def latest(db) -> lessons.Lesson:
@@ -78,16 +95,32 @@ def show(db, log) -> None:
 
 def check(db, log) -> None:
     lesson = latest(db)
-    with practice("MEKO_API_KEY", "echocase-owner", log):
-        pass
-    with practice("MEKO_VIEWER_API_KEY", "echocase-viewer", log) as viewer:
-        probes = viewer.viewer_probes(DRAFT_MEMORY, DRAFT_CONVERSATION, DRAFT_AGENT)
-        viewer.probes = lambda: probes
-        report = isolation_report(viewer, lesson)
-    print("second account has access to the datapack:", report["has_access"])
-    print("lesson or draft SEEN through:", report["seen_in"] or "nothing")
-    for name, error in report["errors"].items():
-        print(f"refused or failed: {name}: {error}")
+    draft = (DRAFT_MEMORY, DRAFT_CONVERSATION, DRAFT_AGENT)
+    for name in (PRIVATE, SHARED):
+        with signed_in("MEKO_VIEWER_API_KEY", name, log, db) as viewer:
+            record = viewer.datapack()
+            print(f"\n== second account, {name}: "
+                  f"{'grant ' + record['grant'] if record else 'not in its datapack list'}")
+            viewer.probes = lambda: viewer.probes_for(*draft)
+            for probe, outcome in isolation_report(viewer, lesson)["outcomes"].items():
+                print(f"  {probe}: {outcome}")
+            if name == SHARED:
+                try:
+                    viewer.call("conversation_get", conversation_id=DRAFT_CONVERSATION,
+                                agent_id=DRAFT_AGENT, include_messages=True)
+                    print("  draft conversation by ID, no datapack named: SEEN")
+                except RuntimeError as error:
+                    print(f"  draft conversation by ID, no datapack named: refused: {error}")
+    # The same tests from the first account must find the draft, or they prove nothing.
+    with signed_in("MEKO_API_KEY", PRIVATE, log) as owner:
+        print("\n== control: first account, echocase-practice")
+        owner.probes = lambda: (p for p in owner.probes_for(*draft) if p[0] != "shared list")
+        for probe, outcome in isolation_report(owner, lesson)["outcomes"].items():
+            print(f"  {probe}: {outcome}")
+    with signed_in("MEKO_API_KEY", SHARED, log, db) as owner:
+        record = require_datapack(owner, SHARED, "owner")
+        print(f"\nshared datapack: {record['datapack_name']}, owner "
+              f"{record.get('datapack_owner_email_id')}")
 
 
 def approve(db, log, code: str) -> None:
@@ -103,9 +136,11 @@ def publish(db, log) -> None:
     lesson = latest(db)
     if reason := lessons.why_unusable(db, lesson.lesson_id, lesson.version):
         sys.exit(f"Cannot publish: {reason}")
-    with practice("MEKO_API_KEY", "echocase-owner", log) as owner, \
-            practice("MEKO_VIEWER_API_KEY", "echocase-viewer", log) as viewer, \
+    with signed_in("MEKO_API_KEY", SHARED, log, db) as owner, \
+            signed_in("MEKO_VIEWER_API_KEY", SHARED, log, db) as viewer, \
             postgres_saver(need("DATABASE_URL")) as saver:
+        require_datapack(owner, SHARED, "owner")
+        require_datapack(viewer, SHARED, "viewer")
         result = publish_lesson(db, lesson.lesson_id, lesson.version, owner, viewer, saver)
     print("PUBLISHED AND VERIFIED" if result == "verified"
           else "Approved, publication pending (run 'publish' again later)")
@@ -113,7 +148,8 @@ def publish(db, log) -> None:
 
 def fresh(db, log) -> None:
     model = GeminiModel(need("GEMINI_API_KEY"), limit=2)
-    with practice("MEKO_VIEWER_API_KEY", "echocase-viewer", log) as viewer:
+    with signed_in("MEKO_VIEWER_API_KEY", SHARED, log, db) as viewer:
+        require_datapack(viewer, SHARED, "viewer")
         texts = viewer.shared_texts()
     for decision, order in (("D-104", "O-104"), ("D-105", "O-105")):
         result = apply_lessons(db, load_case(db, "m-demo", decision), texts, model,

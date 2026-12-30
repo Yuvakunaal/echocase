@@ -19,6 +19,7 @@ import httpx2  # noqa: E402
 from check_meko import URL, call, find_record  # noqa: E402
 from common import env, redact, require  # noqa: E402
 from echocase_agents.diary import PostgresDiary  # noqa: E402
+from echocase_agents.meko import drafts_allowed  # noqa: E402
 from mcp import ClientSession  # noqa: E402
 from mcp.client.streamable_http import streamable_http_client  # noqa: E402
 
@@ -37,6 +38,7 @@ async def record(session: ClientSession) -> None:
     practice = env("MEKO_PRACTICE_DATAPACK_ID")
     if practice == env("MEKO_DATAPACK_ID"):
         raise RuntimeError("Practice and real datapack ids are the same. Stopping.")
+    drafts_allowed(practice, "")  # refuse the shared datapack before writing anything
     created = await call(session, "conversation_create", {
         "agent_id": AGENT, "datapack_id": practice, "title": f"Phase 04 investigation {run_id}"})
     conversation = created.get("conversation_id") or created.get("id")
@@ -44,6 +46,7 @@ async def record(session: ClientSession) -> None:
     name = str((find_record(listed, practice) or {}).get("datapack_name", ""))
     if "practice" not in name:
         raise RuntimeError(f"Not the practice datapack (found {name!r}). Stopping.")
+    drafts_allowed(practice, name)
     for step in steps:
         reply = await call(session, "conversation_add_message", {
             "conversation_id": conversation, "datapack_id": practice, "agent_id": AGENT,

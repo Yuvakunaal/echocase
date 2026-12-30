@@ -141,6 +141,13 @@ def why_unusable(db: Connection, lesson_id: str, version: int) -> str | None:
     return None
 
 
+def is_publishable(db: Connection, text: str) -> bool:
+    """True only for the exact text of an approved, current lesson."""
+    rows = db.execute("SELECT lesson_id, version FROM lessons WHERE content_hash = %s",
+                      (digest(text),)).fetchall()
+    return any(why_unusable(db, *row) is None for row in rows)
+
+
 def revoke(db: Connection, lesson_id: str, version: int, who: str, role: str,
            reason: str) -> list[str]:
     """Withdraw a lesson and return the runs that used it, for reassessment."""

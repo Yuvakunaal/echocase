@@ -30,17 +30,20 @@ def contains_lesson(reply, lesson: lessons.Lesson) -> bool:
 
 def isolation_report(viewer, lesson: lessons.Lesson) -> dict:
     """Try every way the second account could read the lesson."""
-    seen, errors, access = [], {}, False
+    seen, errors, access, outcomes = [], {}, False, {}
     for name, probe in viewer.probes():
         try:
             reply = probe()
         except Exception as error:  # a refused call is recorded, never counted as a pass
             errors[name] = str(error)[:200]
+            outcomes[name] = f"refused or failed: {errors[name]}"
             continue
         access = access or name == "shared list"
+        outcomes[name] = "nothing found"
         if contains_lesson(reply, lesson):
             seen.append(name)
-    return {"has_access": access, "seen_in": seen, "errors": errors}
+            outcomes[name] = "SEEN"
+    return {"has_access": access, "seen_in": seen, "errors": errors, "outcomes": outcomes}
 
 
 class State(TypedDict, total=False):

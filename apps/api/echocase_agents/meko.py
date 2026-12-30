@@ -1,6 +1,7 @@
 """One Meko account, for one datapack, over MCP."""
 
 import json
+import os
 import uuid
 from contextlib import contextmanager
 
@@ -12,6 +13,19 @@ from mcp.client.streamable_http import streamable_http_client
 from .publish import strings
 
 URL = "https://mcp.mekodata.ai/mcp"
+# The only calls ever made against the shared datapack. The last two also need approval.
+SHARED_READS = {"datapack_list", "memory_get_all", "memory_get_by_id", "context_search",
+                "conversation_get", "conversation_list"}
+
+
+class SharedDatapackRefused(Exception):
+    """Something other than an approved lesson was about to enter the shared datapack."""
+
+
+def drafts_allowed(datapack_id: str, name: str) -> None:
+    """Call before writing drafts, conversations or traces anywhere."""
+    if datapack_id == os.environ.get("MEKO_SHARED_DATAPACK_ID") or "shared" in name.lower():
+        raise SharedDatapackRefused(f"Drafts must never be written to {name or datapack_id}")
 
 
 def dicts(value) -> list[dict]:
@@ -32,12 +46,25 @@ def records(value) -> list[dict]:
 
 
 class MekoAccount:
-    def __init__(self, portal, session, datapack_id: str, agent: str, log: list[str]):
+    def __init__(self, portal, session, datapack_id: str, agent: str, log: list[str],
+                 may_publish=None):
+        """Give may_publish for the shared datapack: it says which texts are approved."""
+        self.may_publish, self.approved_notes = may_publish, set()
         self.portal, self.session = portal, session
         self.datapack_id, self.agent, self.log = datapack_id, agent, log
         self.conversation = ""
 
+    def guard(self, name: str, args: dict) -> None:
+        if not self.may_publish or name in SHARED_READS:
+            return
+        if name == "memory_add" and self.may_publish(args["text"]):
+            return
+        if name == "memory_promote" and set(args["memory_ids"]) <= self.approved_notes:
+            return
+        raise SharedDatapackRefused(f"{name} is not allowed in the shared datapack")
+
     def call(self, name: str, **args):
+        self.guard(name, args)
         self.log.append(name)
         result = self.portal.call(self.session.call_tool, name, args)
         text = "".join(getattr(part, "text", "") for part in result.content)
@@ -57,6 +84,9 @@ class MekoAccount:
                          conversation_id=self.conversation, **args)
 
     def open(self, title: str) -> None:
+        if self.may_publish:
+            self.conversation = uuid.uuid4().hex  # never a conversation in the shared datapack
+            return
         try:
             made = self.call("conversation_create", datapack_id=self.datapack_id,
                              agent_id=self.agent, title=title)
@@ -83,6 +113,8 @@ class MekoAccount:
         for promoted in (True, False):
             for record in records(self._list(promoted)):
                 if any(s.strip() == text.strip() for s in strings(record)):
+                    if self.may_publish and self.may_publish(text):
+                        self.approved_notes.add(record["id"])
                     return record["id"], promoted
         return None
 
@@ -92,6 +124,7 @@ class MekoAccount:
         if not made:
             raise RuntimeError(f"Meko did not save a new memory: {json.dumps(reply)[:300]}")
         memory_id = made[0]["id"]
+        self.approved_notes.add(memory_id)  # the guard has already checked this text
         stored = self.use("memory_get_by_id", agent_id=self.agent, memory_id=memory_id)
         all_text = strings(stored)
         exact = next((s for s in all_text if s.strip() == text.strip()), None)
@@ -100,24 +133,27 @@ class MekoAccount:
     def promote(self, memory_id: str) -> None:
         self.use("memory_promote", agent_id=self.agent, memory_ids=[memory_id])
 
-    def viewer_probes(self, draft_memory: str, draft_conversation: str, draft_agent: str):
-        """Ways a second account might read the draft or the lesson."""
+    def probes_for(self, draft_memory: str, draft_conversation: str, draft_agent: str):
+        """Every way to read the draft or the lesson: by list, by search and by ID."""
+        def get_conversation(**where):
+            return self.call("conversation_get", conversation_id=draft_conversation,
+                             agent_id=draft_agent, include_messages=True, **where)
+
         yield "shared list", self.shared_texts
-        yield "search", lambda: self.use(
-            "context_search", query="refund lesson for orders with several parcels",
-            agent_id=draft_agent)
-        yield "draft note by its ID", lambda: self.use(
-            "memory_get_by_id", memory_id=draft_memory, agent_id=draft_agent)
-        yield "draft conversation by its ID", lambda: self.call(
-            "conversation_get", conversation_id=draft_conversation,
-            datapack_id=self.datapack_id, agent_id=draft_agent, include_messages=True)
+        yield "own notes list", lambda: self._list(False)
         yield "conversation list", lambda: self.call(
             "conversation_list", datapack_id=self.datapack_id, agent_id=draft_agent,
             conversation_id=self.conversation)
+        yield "search", lambda: self.use(
+            "context_search", query="refund lesson for orders with several parcels",
+            agent_id=draft_agent)
+        yield "draft note by ID", lambda: self.use(
+            "memory_get_by_id", memory_id=draft_memory, agent_id=draft_agent)
+        yield "draft conversation by ID", lambda: get_conversation(datapack_id=self.datapack_id)
 
 
 @contextmanager
-def account(key: str, datapack_id: str, agent: str, log: list[str]):
+def account(key: str, datapack_id: str, agent: str, log: list[str], may_publish=None):
     headers = {"Authorization": f"Bearer {key}", "User-Agent": "meko-mcp-installer/1.0"}
     with start_blocking_portal() as portal:
         http = httpx2.AsyncClient(headers=headers, timeout=httpx2.Timeout(30, read=120))
@@ -127,4 +163,4 @@ def account(key: str, datapack_id: str, agent: str, log: list[str]):
                 with portal.wrap_async_context_manager(
                         ClientSession(incoming, outgoing)) as session:
                     portal.call(session.initialize)
-                    yield MekoAccount(portal, session, datapack_id, agent, log)
+                    yield MekoAccount(portal, session, datapack_id, agent, log, may_publish)
