@@ -1,0 +1,136 @@
+{
+ "data": "MADE-UP",
+ "case": "D-H25",
+ "run_id": "history-1-D-H25",
+ "meko_conversation_id": "f76aaf0123bd482c865814cb08a48fb7",
+ "known_problem_in_ai_draft": "The AI draft calls the refusal incorrect; the rules say it is not proven. It is not used in the report.",
+ "events": [
+  {
+   "sequence": 1,
+   "role": "historical_reviewer",
+   "kind": "input",
+   "at": "2026-12-31T01:28:43.869119+05:30",
+   "payload": {
+    "line_id": "L2",
+    "order_id": "O-H25",
+    "decision_id": "D-H25",
+    "reason_code": "ORDER_STATUS_DELIVERED",
+    "why_outside": null
+   }
+  },
+  {
+   "sequence": 2,
+   "role": "historical_reviewer",
+   "kind": "output",
+   "at": "2026-12-31T01:28:43.869119+05:30",
+   "payload": {
+    "now": {
+     "rule": 5,
+     "action": "REQUEST_EVIDENCE",
+     "reason": "NO_FINAL_SCAN",
+     "explanation": "The claimed parcel has no delivered or lost scan.",
+     "amount_paise": 0,
+     "evidence_ids": [
+      "E-H25-P2-in_transit",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "data": "MADE-UP",
+    "then": {
+     "rule": 5,
+     "action": "REQUEST_EVIDENCE",
+     "reason": "NO_FINAL_SCAN",
+     "explanation": "The claimed parcel has no delivered or lost scan.",
+     "amount_paise": 0,
+     "evidence_ids": [
+      "E-H25-P2-in_transit",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "cause": "verified",
+    "group": "unclear",
+    "run_id": "history-1-D-H25",
+    "original": {
+     "outcome": "denied",
+     "decided_at": "2026-11-08T12:00:00+05:30",
+     "reason_code": "ORDER_STATUS_DELIVERED"
+    },
+    "reviewed": true,
+    "needs_person": null,
+    "original_case": "D-H25",
+    "open_new_review": false
+   }
+  },
+  {
+   "sequence": 3,
+   "role": "auditor",
+   "kind": "input",
+   "at": "2026-12-31T01:37:41.346146+05:30",
+   "payload": {
+    "prompt": "Explain this refund refusal and its re-check to a reader who has two minutes, in at most six short, plain sentences: which item was claimed, what happened to its parcel, why the original refusal was or was not right, and what a person still has to approve. Every sentence must cite the evidence IDs that support it. Use CHECK-THEN and CHECK-NOW for what the rules concluded. State only what the evidence shows, and say when something is unknown.\n\nGroup: unclear. Note: None\n<evidence>\n{\n \"ORDER-STATUS\": {\n  \"order_status\": \"delivered\",\n  \"denial_reason\": \"ORDER_STATUS_DELIVERED\",\n  \"decided_at\": \"2026-11-08T12:00:00+05:30\",\n  \"claimed_line\": \"L2\"\n },\n \"PARCELS\": {\n  \"items\": [\n   {\n    \"line_id\": \"L1\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 499900\n   },\n   {\n    \"line_id\": \"L2\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 799900\n   }\n  ],\n  \"parcels\": [\n   {\n    \"parcel_id\": \"O-H25-P1\",\n    \"line_id\": \"L1\",\n    \"quantity\": 1\n   },\n   {\n    \"parcel_id\": \"O-H25-P2\",\n    \"line_id\": \"L2\",\n    \"quantity\": 1\n   }\n  ]\n },\n \"E-H25-P1-delivered\": {\n  \"source_event_id\": \"E-H25-P1-delivered\",\n  \"parcel_id\": \"O-H25-P1\",\n  \"status\": \"delivered\",\n  \"occurred_at\": \"2026-11-05T14:30:00+05:30\",\n  \"received_at\": \"2026-11-05T14:30:00+05:30\"\n },\n \"E-H25-P2-in_transit\": {\n  \"source_event_id\": \"E-H25-P2-in_transit\",\n  \"parcel_id\": \"O-H25-P2\",\n  \"status\": \"in_transit\",\n  \"occurred_at\": \"2026-11-03T14:30:00+05:30\",\n  \"received_at\": \"2026-11-03T14:30:00+05:30\"\n },\n \"P-03@1\": {\n  \"policy_id\": \"P-03\",\n  \"version\": 1,\n  \"region\": \"IN\",\n  \"effective_from\": \"2026-01-01T00:00:00+05:30\",\n  \"effective_until\": null,\n  \"approved\": true\n },\n \"CHECK-THEN\": {\n  \"rule\": 5,\n  \"action\": \"REQUEST_EVIDENCE\",\n  \"reason\": \"NO_FINAL_SCAN\",\n  \"explanation\": \"The claimed parcel has no delivered or lost scan.\",\n  \"amount_paise\": 0,\n  \"evidence_ids\": [\n   \"E-H25-P2-in_transit\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n },\n \"CHECK-NOW\": {\n  \"rule\": 5,\n  \"action\": \"REQUEST_EVIDENCE\",\n  \"reason\": \"NO_FINAL_SCAN\",\n  \"explanation\": \"The claimed parcel has no delivered or lost scan.\",\n  \"amount_paise\": 0,\n  \"evidence_ids\": [\n   \"E-H25-P2-in_transit\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n }\n}\n</evidence>"
+   }
+  },
+  {
+   "sequence": 4,
+   "role": "auditor",
+   "kind": "model_call",
+   "at": "2026-12-31T01:37:46.954543+05:30",
+   "payload": {
+    "model": "gemini-3.1-flash-lite",
+    "reply": "{\n  \"statements\": [\n    {\n      \"text\": \"The customer requested a refund for item L2 from their order.\",\n      \"evidence_ids\": [\n        \"ORDER-STATUS\",\n        \"PARCELS\"\n      ]\n    },\n    {\n      \"text\": \"The parcel containing this item, O-H25-P2, is currently marked as in transit.\",\n      \"evidence_ids\": [\n        \"PARCELS\",\n        \"E-H25-P2-in_transit\"\n      ]\n    },\n    {\n      \"text\": \"The original refusal was incorrect because the parcel has not received a final delivery scan.\",\n      \"evidence_ids\": [\n        \"ORDER-STATUS\",\n        \"CHECK-THEN\"\n      ]\n    },\n    {\n      \"text\": \"CHECK-THEN and CHECK-NOW both confirm that the refund is stalled due to this lack of a final status.\",\n      \"evidence_ids\": [\n        \"CHECK-THEN\",\n        \"CHECK-NOW\"\n      ]\n    },\n    {\n      \"text\": \"A human reviewer must now approve the request since the system cannot confirm the item's delivery status using policy P-03.\",\n      \"evidence_ids\": [\n        \"CHECK-NOW\",\n        \"P-03@1\"\n      ]\n    }\n  ]\n}",
+    "usage": {
+     "in": 1030,
+     "out": 312
+    },
+    "attempt": 1
+   }
+  },
+  {
+   "sequence": 5,
+   "role": "auditor",
+   "kind": "output",
+   "at": "2026-12-31T01:37:46.956559+05:30",
+   "payload": {
+    "statements": [
+     {
+      "text": "The customer requested a refund for item L2 from their order.",
+      "evidence_ids": [
+       "ORDER-STATUS",
+       "PARCELS"
+      ]
+     },
+     {
+      "text": "The parcel containing this item, O-H25-P2, is currently marked as in transit.",
+      "evidence_ids": [
+       "PARCELS",
+       "E-H25-P2-in_transit"
+      ]
+     },
+     {
+      "text": "The original refusal was incorrect because the parcel has not received a final delivery scan.",
+      "evidence_ids": [
+       "ORDER-STATUS",
+       "CHECK-THEN"
+      ]
+     },
+     {
+      "text": "CHECK-THEN and CHECK-NOW both confirm that the refund is stalled due to this lack of a final status.",
+      "evidence_ids": [
+       "CHECK-THEN",
+       "CHECK-NOW"
+      ]
+     },
+     {
+      "text": "A human reviewer must now approve the request since the system cannot confirm the item's delivery status using policy P-03.",
+      "evidence_ids": [
+       "CHECK-NOW",
+       "P-03@1"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

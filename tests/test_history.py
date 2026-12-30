@@ -152,3 +152,26 @@ def test_unsupported_statements_get_one_repair_then_stop(db, batch, bad):
     with pytest.raises(HandoffError):
         audit_case(db, batch, "D-H28", model)
     assert model.roles_called() == ["auditor", "auditor"]
+
+
+def plain_words(report: str) -> str:
+    return report.split("## In plain words")[1].split("## Result")[0].lower()
+
+
+@pytest.mark.parametrize("case_id, says, never", [
+    ("H02", ["keyboard", "reported lost", "was a mistake", "₹5,999", "₹2,000"], []),
+    ("H14", ["keyboard", "refusal was right", "nothing is waiting"], ["was a mistake"]),
+    ("H25", ["not proven", "in transit"], ["was a mistake", "was right"]),
+    ("H28", ["not proven", "after the refusal", "₹7,999"], ["was a mistake", "was right"]),
+    ("H37", ["does not judge", "one parcel", "person"], ["was a mistake", "was right"]),
+])
+def test_the_verdict_comes_from_the_rules_not_the_ai(db, batch, case_id, says, never):
+    """Seen in the first real run: the AI called unclear refusals wrong."""
+    wild = good(("CHECK-NOW",), "The original refusal was a mistake and was right.")
+    wild["statements"] = wild["statements"][:1]
+    words = plain_words(audit(db, batch, [wild], case_id))
+    for text in says:
+        assert text in words, (case_id, text, words)
+    for text in never:
+        assert text not in words, (case_id, text, words)
+    assert "original refusal was a mistake and was right" not in words

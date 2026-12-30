@@ -1,0 +1,136 @@
+{
+ "data": "MADE-UP",
+ "case": "D-H01",
+ "run_id": "history-1-D-H01",
+ "meko_conversation_id": "a34216301b5b46909367e37a26f14336",
+ "events": [
+  {
+   "sequence": 1,
+   "role": "historical_reviewer",
+   "kind": "input",
+   "at": "2026-12-31T01:28:42.511953+05:30",
+   "payload": {
+    "line_id": "L2",
+    "order_id": "O-H01",
+    "decision_id": "D-H01",
+    "reason_code": "ORDER_STATUS_DELIVERED",
+    "why_outside": null
+   }
+  },
+  {
+   "sequence": 2,
+   "role": "historical_reviewer",
+   "kind": "output",
+   "at": "2026-12-31T01:28:42.511953+05:30",
+   "payload": {
+    "now": {
+     "rule": 7,
+     "action": "RECOMMEND_REVIEW",
+     "reason": "CARRIER_CONFIRMED_LOSS",
+     "explanation": "The carrier confirmed the claimed item lost. ₹7,999 is outstanding, for a person to review.",
+     "amount_paise": 799900,
+     "evidence_ids": [
+      "E-H01-P2-lost",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "data": "MADE-UP",
+    "then": {
+     "rule": 7,
+     "action": "RECOMMEND_REVIEW",
+     "reason": "CARRIER_CONFIRMED_LOSS",
+     "explanation": "The carrier confirmed the claimed item lost. ₹7,999 is outstanding, for a person to review.",
+     "amount_paise": 799900,
+     "evidence_ids": [
+      "E-H01-P2-lost",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "cause": "verified",
+    "group": "mistake",
+    "run_id": "history-1-D-H01",
+    "original": {
+     "outcome": "denied",
+     "decided_at": "2026-11-08T12:00:00+05:30",
+     "reason_code": "ORDER_STATUS_DELIVERED"
+    },
+    "reviewed": true,
+    "needs_person": null,
+    "original_case": "D-H01",
+    "open_new_review": true
+   }
+  },
+  {
+   "sequence": 3,
+   "role": "auditor",
+   "kind": "input",
+   "at": "2026-12-31T01:37:12.466162+05:30",
+   "payload": {
+    "prompt": "Explain this refund refusal and its re-check to a reader who has two minutes, in at most six short, plain sentences: which item was claimed, what happened to its parcel, why the original refusal was or was not right, and what a person still has to approve. Every sentence must cite the evidence IDs that support it. Use CHECK-THEN and CHECK-NOW for what the rules concluded. State only what the evidence shows, and say when something is unknown.\n\nGroup: mistake. Note: None\n<evidence>\n{\n \"ORDER-STATUS\": {\n  \"order_status\": \"delivered\",\n  \"denial_reason\": \"ORDER_STATUS_DELIVERED\",\n  \"decided_at\": \"2026-11-08T12:00:00+05:30\",\n  \"claimed_line\": \"L2\"\n },\n \"PARCELS\": {\n  \"items\": [\n   {\n    \"line_id\": \"L1\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 499900\n   },\n   {\n    \"line_id\": \"L2\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 799900\n   }\n  ],\n  \"parcels\": [\n   {\n    \"parcel_id\": \"O-H01-P1\",\n    \"line_id\": \"L1\",\n    \"quantity\": 1\n   },\n   {\n    \"parcel_id\": \"O-H01-P2\",\n    \"line_id\": \"L2\",\n    \"quantity\": 1\n   }\n  ]\n },\n \"E-H01-P1-delivered\": {\n  \"source_event_id\": \"E-H01-P1-delivered\",\n  \"parcel_id\": \"O-H01-P1\",\n  \"status\": \"delivered\",\n  \"occurred_at\": \"2026-11-05T14:30:00+05:30\",\n  \"received_at\": \"2026-11-05T14:30:00+05:30\"\n },\n \"E-H01-P2-lost\": {\n  \"source_event_id\": \"E-H01-P2-lost\",\n  \"parcel_id\": \"O-H01-P2\",\n  \"status\": \"lost\",\n  \"occurred_at\": \"2026-11-06T14:30:00+05:30\",\n  \"received_at\": \"2026-11-06T14:30:00+05:30\"\n },\n \"P-03@1\": {\n  \"policy_id\": \"P-03\",\n  \"version\": 1,\n  \"region\": \"IN\",\n  \"effective_from\": \"2026-01-01T00:00:00+05:30\",\n  \"effective_until\": null,\n  \"approved\": true\n },\n \"CHECK-THEN\": {\n  \"rule\": 7,\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"CARRIER_CONFIRMED_LOSS\",\n  \"explanation\": \"The carrier confirmed the claimed item lost. \\u20b97,999 is outstanding, for a person to review.\",\n  \"amount_paise\": 799900,\n  \"evidence_ids\": [\n   \"E-H01-P2-lost\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n },\n \"CHECK-NOW\": {\n  \"rule\": 7,\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"CARRIER_CONFIRMED_LOSS\",\n  \"explanation\": \"The carrier confirmed the claimed item lost. \\u20b97,999 is outstanding, for a person to review.\",\n  \"amount_paise\": 799900,\n  \"evidence_ids\": [\n   \"E-H01-P2-lost\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n }\n}\n</evidence>"
+   }
+  },
+  {
+   "sequence": 4,
+   "role": "auditor",
+   "kind": "model_call",
+   "at": "2026-12-31T01:37:20.448123+05:30",
+   "payload": {
+    "model": "gemini-3.1-flash-lite",
+    "reply": "{\n  \"statements\": [\n    {\n      \"text\": \"The refund claim concerns item L2, which was included in your order.\",\n      \"evidence_ids\": [\n        \"ORDER-STATUS\",\n        \"PARCELS\"\n      ]\n    },\n    {\n      \"text\": \"Although the original decision marked the order as delivered, the parcel containing item L2 was actually confirmed as lost by the carrier.\",\n      \"evidence_ids\": [\n        \"ORDER-STATUS\",\n        \"E-H01-P2-lost\"\n      ]\n    },\n    {\n      \"text\": \"The initial refusal was incorrect because it failed to account for the carrier's loss report.\",\n      \"evidence_ids\": [\n        \"ORDER-STATUS\",\n        \"E-H01-P2-lost\"\n      ]\n    },\n    {\n      \"text\": \"Both CHECK-THEN and CHECK-NOW confirm that the carrier reported this specific item as lost.\",\n      \"evidence_ids\": [\n        \"CHECK-THEN\",\n        \"CHECK-NOW\",\n        \"E-H01-P2-lost\"\n      ]\n    },\n    {\n      \"text\": \"A person must now approve the refund of 7,999 rupees as recommended by the latest policy review.\",\n      \"evidence_ids\": [\n        \"CHECK-NOW\",\n        \"P-03@1\"\n      ]\n    }\n  ]\n}",
+    "usage": {
+     "in": 1072,
+     "out": 330
+    },
+    "attempt": 1
+   }
+  },
+  {
+   "sequence": 5,
+   "role": "auditor",
+   "kind": "output",
+   "at": "2026-12-31T01:37:20.450570+05:30",
+   "payload": {
+    "statements": [
+     {
+      "text": "The refund claim concerns item L2, which was included in your order.",
+      "evidence_ids": [
+       "ORDER-STATUS",
+       "PARCELS"
+      ]
+     },
+     {
+      "text": "Although the original decision marked the order as delivered, the parcel containing item L2 was actually confirmed as lost by the carrier.",
+      "evidence_ids": [
+       "ORDER-STATUS",
+       "E-H01-P2-lost"
+      ]
+     },
+     {
+      "text": "The initial refusal was incorrect because it failed to account for the carrier's loss report.",
+      "evidence_ids": [
+       "ORDER-STATUS",
+       "E-H01-P2-lost"
+      ]
+     },
+     {
+      "text": "Both CHECK-THEN and CHECK-NOW confirm that the carrier reported this specific item as lost.",
+      "evidence_ids": [
+       "CHECK-THEN",
+       "CHECK-NOW",
+       "E-H01-P2-lost"
+      ]
+     },
+     {
+      "text": "A person must now approve the refund of 7,999 rupees as recommended by the latest policy review.",
+      "evidence_ids": [
+       "CHECK-NOW",
+       "P-03@1"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

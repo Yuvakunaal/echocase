@@ -1,0 +1,135 @@
+{
+ "data": "MADE-UP",
+ "case": "D-H16",
+ "run_id": "history-1-D-H16",
+ "meko_conversation_id": "2d956473ac6d4457be534a1a0d6a61e1",
+ "events": [
+  {
+   "sequence": 1,
+   "role": "historical_reviewer",
+   "kind": "input",
+   "at": "2026-12-31T01:28:42.526771+05:30",
+   "payload": {
+    "line_id": "L2",
+    "order_id": "O-H16",
+    "decision_id": "D-H16",
+    "reason_code": "ORDER_STATUS_DELIVERED",
+    "why_outside": null
+   }
+  },
+  {
+   "sequence": 2,
+   "role": "historical_reviewer",
+   "kind": "output",
+   "at": "2026-12-31T01:28:42.526771+05:30",
+   "payload": {
+    "now": {
+     "rule": 4,
+     "action": "BLOCK_DUPLICATE",
+     "reason": "ALREADY_REFUNDED",
+     "explanation": "₹7,999 was already refunded for this item.",
+     "amount_paise": 0,
+     "evidence_ids": [
+      "R-H16-1",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "data": "MADE-UP",
+    "then": {
+     "rule": 4,
+     "action": "BLOCK_DUPLICATE",
+     "reason": "ALREADY_REFUNDED",
+     "explanation": "₹7,999 was already refunded for this item.",
+     "amount_paise": 0,
+     "evidence_ids": [
+      "R-H16-1",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "cause": "verified",
+    "group": "correct_refusal",
+    "run_id": "history-1-D-H16",
+    "original": {
+     "outcome": "denied",
+     "decided_at": "2026-11-08T12:00:00+05:30",
+     "reason_code": "ORDER_STATUS_DELIVERED"
+    },
+    "reviewed": true,
+    "needs_person": null,
+    "original_case": "D-H16",
+    "open_new_review": false
+   }
+  },
+  {
+   "sequence": 3,
+   "role": "auditor",
+   "kind": "input",
+   "at": "2026-12-31T01:37:36.047966+05:30",
+   "payload": {
+    "prompt": "Explain this refund refusal and its re-check to a reader who has two minutes, in at most six short, plain sentences: which item was claimed, what happened to its parcel, why the original refusal was or was not right, and what a person still has to approve. Every sentence must cite the evidence IDs that support it. Use CHECK-THEN and CHECK-NOW for what the rules concluded. State only what the evidence shows, and say when something is unknown.\n\nGroup: correct_refusal. Note: None\n<evidence>\n{\n \"ORDER-STATUS\": {\n  \"order_status\": \"delivered\",\n  \"denial_reason\": \"ORDER_STATUS_DELIVERED\",\n  \"decided_at\": \"2026-11-08T12:00:00+05:30\",\n  \"claimed_line\": \"L2\"\n },\n \"PARCELS\": {\n  \"items\": [\n   {\n    \"line_id\": \"L1\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 499900\n   },\n   {\n    \"line_id\": \"L2\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 799900\n   }\n  ],\n  \"parcels\": [\n   {\n    \"parcel_id\": \"O-H16-P1\",\n    \"line_id\": \"L1\",\n    \"quantity\": 1\n   },\n   {\n    \"parcel_id\": \"O-H16-P2\",\n    \"line_id\": \"L2\",\n    \"quantity\": 1\n   }\n  ]\n },\n \"E-H16-P1-delivered\": {\n  \"source_event_id\": \"E-H16-P1-delivered\",\n  \"parcel_id\": \"O-H16-P1\",\n  \"status\": \"delivered\",\n  \"occurred_at\": \"2026-11-05T14:30:00+05:30\",\n  \"received_at\": \"2026-11-05T14:30:00+05:30\"\n },\n \"E-H16-P2-lost\": {\n  \"source_event_id\": \"E-H16-P2-lost\",\n  \"parcel_id\": \"O-H16-P2\",\n  \"status\": \"lost\",\n  \"occurred_at\": \"2026-11-06T14:30:00+05:30\",\n  \"received_at\": \"2026-11-06T14:30:00+05:30\"\n },\n \"R-H16-1\": {\n  \"idempotency_key\": \"R-H16-1\",\n  \"line_id\": \"L2\",\n  \"units\": 1,\n  \"status\": \"settled\",\n  \"amount_paise\": 799900,\n  \"recorded_at\": \"2026-11-07T17:30:00+05:30\"\n },\n \"P-03@1\": {\n  \"policy_id\": \"P-03\",\n  \"version\": 1,\n  \"region\": \"IN\",\n  \"effective_from\": \"2026-01-01T00:00:00+05:30\",\n  \"effective_until\": null,\n  \"approved\": true\n },\n \"CHECK-THEN\": {\n  \"rule\": 4,\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"ALREADY_REFUNDED\",\n  \"explanation\": \"\\u20b97,999 was already refunded for this item.\",\n  \"amount_paise\": 0,\n  \"evidence_ids\": [\n   \"R-H16-1\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n },\n \"CHECK-NOW\": {\n  \"rule\": 4,\n  \"action\": \"BLOCK_DUPLICATE\",\n  \"reason\": \"ALREADY_REFUNDED\",\n  \"explanation\": \"\\u20b97,999 was already refunded for this item.\",\n  \"amount_paise\": 0,\n  \"evidence_ids\": [\n   \"R-H16-1\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n }\n}\n</evidence>"
+   }
+  },
+  {
+   "sequence": 4,
+   "role": "auditor",
+   "kind": "model_call",
+   "at": "2026-12-31T01:37:41.343037+05:30",
+   "payload": {
+    "model": "gemini-3.1-flash-lite",
+    "reply": "{\n  \"statements\": [\n    {\n      \"text\": \"The refund claim concerns item L2, which was assigned to parcel O-H16-P2.\",\n      \"evidence_ids\": [\"ORDER-STATUS\", \"PARCELS\"]\n    },\n    {\n      \"text\": \"Tracking data confirms that the parcel containing this item was reported as lost.\",\n      \"evidence_ids\": [\"E-H16-P2-lost\"]\n    },\n    {\n      \"text\": \"The original refusal to grant a new refund was correct because the item was already refunded in a previous transaction.\",\n      \"evidence_ids\": [\"R-H16-1\", \"CHECK-THEN\"]\n    },\n    {\n      \"text\": \"Both CHECK-THEN and CHECK-NOW confirm that a refund of 7,999 has already been settled for this line item.\",\n      \"evidence_ids\": [\"CHECK-THEN\", \"CHECK-NOW\", \"R-H16-1\"]\n    },\n    {\n      \"text\": \"It is unknown if any further action is required as the evidence shows no pending balance for this claim.\",\n      \"evidence_ids\": [\"R-H16-1\", \"CHECK-NOW\"]\n    }\n  ]\n}",
+    "usage": {
+     "in": 1144,
+     "out": 284
+    },
+    "attempt": 1
+   }
+  },
+  {
+   "sequence": 5,
+   "role": "auditor",
+   "kind": "output",
+   "at": "2026-12-31T01:37:41.345369+05:30",
+   "payload": {
+    "statements": [
+     {
+      "text": "The refund claim concerns item L2, which was assigned to parcel O-H16-P2.",
+      "evidence_ids": [
+       "ORDER-STATUS",
+       "PARCELS"
+      ]
+     },
+     {
+      "text": "Tracking data confirms that the parcel containing this item was reported as lost.",
+      "evidence_ids": [
+       "E-H16-P2-lost"
+      ]
+     },
+     {
+      "text": "The original refusal to grant a new refund was correct because the item was already refunded in a previous transaction.",
+      "evidence_ids": [
+       "R-H16-1",
+       "CHECK-THEN"
+      ]
+     },
+     {
+      "text": "Both CHECK-THEN and CHECK-NOW confirm that a refund of 7,999 has already been settled for this line item.",
+      "evidence_ids": [
+       "CHECK-THEN",
+       "CHECK-NOW",
+       "R-H16-1"
+      ]
+     },
+     {
+      "text": "It is unknown if any further action is required as the evidence shows no pending balance for this claim.",
+      "evidence_ids": [
+       "R-H16-1",
+       "CHECK-NOW"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -3,6 +3,7 @@
 review [stop-after]   start or continue the batch        (no Gemini, no Meko)
 privacy               is the second account kept out?    (2 Meko calls)
 traces                10 audit reports with traces       (10 Gemini, 15 at most; 31 Meko)
+rewrite               rebuild the reports from saved runs (no Gemini, no Meko)
 """
 
 import json
@@ -20,7 +21,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "packages" / "domain"), str(ROOT / "apps" 
 from db.seed_history import load_history  # noqa: E402
 from echocase_agents import lessons  # noqa: E402
 from echocase_agents.audit import audit_case  # noqa: E402
-from echocase_agents.diary import PostgresDiary  # noqa: E402
+from echocase_agents.diary import MemoryDiary, PostgresDiary  # noqa: E402
 from echocase_agents.meko import account, drafts_allowed  # noqa: E402
 from echocase_agents.model import GeminiModel  # noqa: E402
 from echocase_agents.review import run_batch, summary  # noqa: E402
@@ -85,9 +86,7 @@ def traces(db, log) -> None:
     """Cases that already have a report are skipped, so a stopped run can be continued."""
     if not summary(db, BATCH)["complete"]:
         sys.exit("Finish the review first")
-    row = db.execute("SELECT max(version) FROM lessons WHERE lesson_id = 'L-07'").fetchone()
-    lesson = (f"L-07 v{row[0]} (approved; it did not decide this result)"
-              if row[0] and lessons.why_unusable(db, "L-07", row[0]) is None else None)
+    lesson = lesson_used(db)
     model = GeminiModel(need("GEMINI_API_KEY"), limit=15)
     REPORTS.mkdir(parents=True, exist_ok=True)
     pack = private_id()
@@ -120,6 +119,36 @@ def traces(db, log) -> None:
         print("Gemini requests used:", model.requests)
 
 
+def rewrite(db, log) -> None:
+    """Rebuild the ten reports from the saved runs. No Gemini, no Meko."""
+    for case in TEN:
+        trace = json.loads((TRACES / f"{case}.json").read_text())
+        drafts = [e["payload"] for e in trace["events"]
+                  if e["role"] == "auditor" and e["kind"] == "model_call"]
+        replay = SavedDraft(drafts[-1])
+        conversation = trace["meko_conversation_id"]
+        report = audit_case(db, BATCH, f"D-{case}", replay,
+                            meko_trace=f"conversation {conversation}", lesson=lesson_used(db),
+                            diary=MemoryDiary())  # rewriting is not a new run
+        (REPORTS / f"{case}.md").write_text(report)
+        print("rewritten:", case)
+
+
+class SavedDraft:
+    def __init__(self, call: dict):
+        self.name, self.call = call["model"], call
+
+    def generate(self, role, prompt, schema):
+        return self.call["reply"], self.call["usage"]
+
+
+def lesson_used(db) -> str | None:
+    row = db.execute("SELECT max(version) FROM lessons WHERE lesson_id = 'L-07'").fetchone()
+    if row[0] and lessons.why_unusable(db, "L-07", row[0]) is None:
+        return f"L-07 v{row[0]} (approved; it did not decide this result)"
+    return None
+
+
 def leaves(error: BaseException) -> list[BaseException]:
     if isinstance(error, BaseExceptionGroup):
         return [leaf for child in error.exceptions for leaf in leaves(child)]
@@ -128,7 +157,7 @@ def leaves(error: BaseException) -> list[BaseException]:
 
 def main() -> None:
     load_dotenv(ROOT / ".env")
-    commands = {"review": review, "privacy": privacy, "traces": traces}
+    commands = {"review": review, "privacy": privacy, "traces": traces, "rewrite": rewrite}
     args = sys.argv[1:]
     if not args or args[0] not in commands or len(args) > (2 if args[0] == "review" else 1):
         sys.exit(__doc__)

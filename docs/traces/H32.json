@@ -1,0 +1,132 @@
+{
+ "data": "MADE-UP",
+ "case": "D-H32",
+ "run_id": "history-1-D-H32",
+ "meko_conversation_id": "aecb51d6d1dc4835a34b6b9335815ade",
+ "events": [
+  {
+   "sequence": 1,
+   "role": "historical_reviewer",
+   "kind": "input",
+   "at": "2026-12-31T01:28:43.874307+05:30",
+   "payload": {
+    "line_id": "L2",
+    "order_id": "O-H32",
+    "decision_id": "D-H32",
+    "reason_code": "ORDER_STATUS_DELIVERED",
+    "why_outside": null
+   }
+  },
+  {
+   "sequence": 2,
+   "role": "historical_reviewer",
+   "kind": "output",
+   "at": "2026-12-31T01:28:43.874307+05:30",
+   "payload": {
+    "now": {
+     "rule": 1,
+     "action": "HOLD_UNLINKED",
+     "reason": "NOT_LINKED",
+     "explanation": "The claimed item cannot be tied to exactly one order line and its parcels.",
+     "amount_paise": 0,
+     "evidence_ids": [],
+     "policy_version": null
+    },
+    "data": "MADE-UP",
+    "then": {
+     "rule": 1,
+     "action": "HOLD_UNLINKED",
+     "reason": "NOT_LINKED",
+     "explanation": "The claimed item cannot be tied to exactly one order line and its parcels.",
+     "amount_paise": 0,
+     "evidence_ids": [],
+     "policy_version": null
+    },
+    "cause": "verified",
+    "group": "unclear",
+    "run_id": "history-1-D-H32",
+    "original": {
+     "outcome": "denied",
+     "decided_at": "2026-11-08T12:00:00+05:30",
+     "reason_code": "ORDER_STATUS_DELIVERED"
+    },
+    "reviewed": true,
+    "needs_person": "Needs a person to check: a parcel was reported lost, and the claimed item cannot be linked to a parcel.",
+    "original_case": "D-H32",
+    "open_new_review": false
+   }
+  },
+  {
+   "sequence": 3,
+   "role": "auditor",
+   "kind": "input",
+   "at": "2026-12-31T01:37:52.338108+05:30",
+   "payload": {
+    "prompt": "Explain this refund refusal and its re-check to a reader who has two minutes, in at most six short, plain sentences: which item was claimed, what happened to its parcel, why the original refusal was or was not right, and what a person still has to approve. Every sentence must cite the evidence IDs that support it. Use CHECK-THEN and CHECK-NOW for what the rules concluded. State only what the evidence shows, and say when something is unknown.\n\nGroup: unclear. Note: Needs a person to check: a parcel was reported lost, and the claimed item cannot be linked to a parcel.\n<evidence>\n{\n \"ORDER-STATUS\": {\n  \"order_status\": \"delivered\",\n  \"denial_reason\": \"ORDER_STATUS_DELIVERED\",\n  \"decided_at\": \"2026-11-08T12:00:00+05:30\",\n  \"claimed_line\": \"L2\"\n },\n \"PARCELS\": {\n  \"items\": [\n   {\n    \"line_id\": \"L1\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 499900\n   },\n   {\n    \"line_id\": \"L2\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 799900\n   }\n  ],\n  \"parcels\": [\n   {\n    \"parcel_id\": \"O-H32-P1\",\n    \"line_id\": \"L1\",\n    \"quantity\": 1\n   }\n  ]\n },\n \"E-H32-P1-delivered\": {\n  \"source_event_id\": \"E-H32-P1-delivered\",\n  \"parcel_id\": \"O-H32-P1\",\n  \"status\": \"delivered\",\n  \"occurred_at\": \"2026-11-05T14:30:00+05:30\",\n  \"received_at\": \"2026-11-05T14:30:00+05:30\"\n },\n \"E-H32-P2-lost\": {\n  \"source_event_id\": \"E-H32-P2-lost\",\n  \"parcel_id\": \"O-H32-P2\",\n  \"status\": \"lost\",\n  \"occurred_at\": \"2026-11-06T14:30:00+05:30\",\n  \"received_at\": \"2026-11-06T14:30:00+05:30\"\n },\n \"P-03@1\": {\n  \"policy_id\": \"P-03\",\n  \"version\": 1,\n  \"region\": \"IN\",\n  \"effective_from\": \"2026-01-01T00:00:00+05:30\",\n  \"effective_until\": null,\n  \"approved\": true\n },\n \"CHECK-THEN\": {\n  \"rule\": 1,\n  \"action\": \"HOLD_UNLINKED\",\n  \"reason\": \"NOT_LINKED\",\n  \"explanation\": \"The claimed item cannot be tied to exactly one order line and its parcels.\",\n  \"amount_paise\": 0,\n  \"evidence_ids\": [],\n  \"policy_version\": null\n },\n \"CHECK-NOW\": {\n  \"rule\": 1,\n  \"action\": \"HOLD_UNLINKED\",\n  \"reason\": \"NOT_LINKED\",\n  \"explanation\": \"The claimed item cannot be tied to exactly one order line and its parcels.\",\n  \"amount_paise\": 0,\n  \"evidence_ids\": [],\n  \"policy_version\": null\n }\n}\n</evidence>"
+   }
+  },
+  {
+   "sequence": 4,
+   "role": "auditor",
+   "kind": "model_call",
+   "at": "2026-12-31T01:37:57.503058+05:30",
+   "payload": {
+    "model": "gemini-3.1-flash-lite",
+    "reply": "{\n  \"statements\": [\n    {\n      \"text\": \"The customer requested a refund for the item identified as line L2.\",\n      \"evidence_ids\": [\"ORDER-STATUS\"]\n    },\n    {\n      \"text\": \"Records show that while parcel O-H32-P1 was successfully delivered, parcel O-H32-P2 was reported as lost.\",\n      \"evidence_ids\": [\"E-H32-P1-delivered\", \"E-H32-P2-lost\"]\n    },\n    {\n      \"text\": \"The claimed item L2 cannot be linked to any specific parcel record.\",\n      \"evidence_ids\": [\"PARCELS\"]\n    },\n    {\n      \"text\": \"CHECK-THEN resulted in a hold because the item could not be verified against the parcel data.\",\n      \"evidence_ids\": [\"CHECK-THEN\"]\n    },\n    {\n      \"text\": \"CHECK-NOW confirms this hold remains in place for the same reason.\",\n      \"evidence_ids\": [\"CHECK-NOW\"]\n    },\n    {\n      \"text\": \"A human agent must still review the case to resolve the missing link between the item and the parcel.\",\n      \"evidence_ids\": [\"PARCELS\", \"CHECK-NOW\"]\n    }\n  ]\n}",
+    "usage": {
+     "in": 955,
+     "out": 294
+    },
+    "attempt": 1
+   }
+  },
+  {
+   "sequence": 5,
+   "role": "auditor",
+   "kind": "output",
+   "at": "2026-12-31T01:37:57.505051+05:30",
+   "payload": {
+    "statements": [
+     {
+      "text": "The customer requested a refund for the item identified as line L2.",
+      "evidence_ids": [
+       "ORDER-STATUS"
+      ]
+     },
+     {
+      "text": "Records show that while parcel O-H32-P1 was successfully delivered, parcel O-H32-P2 was reported as lost.",
+      "evidence_ids": [
+       "E-H32-P1-delivered",
+       "E-H32-P2-lost"
+      ]
+     },
+     {
+      "text": "The claimed item L2 cannot be linked to any specific parcel record.",
+      "evidence_ids": [
+       "PARCELS"
+      ]
+     },
+     {
+      "text": "CHECK-THEN resulted in a hold because the item could not be verified against the parcel data.",
+      "evidence_ids": [
+       "CHECK-THEN"
+      ]
+     },
+     {
+      "text": "CHECK-NOW confirms this hold remains in place for the same reason.",
+      "evidence_ids": [
+       "CHECK-NOW"
+      ]
+     },
+     {
+      "text": "A human agent must still review the case to resolve the missing link between the item and the parcel.",
+      "evidence_ids": [
+       "PARCELS",
+       "CHECK-NOW"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

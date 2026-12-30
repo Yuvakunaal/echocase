@@ -1,0 +1,133 @@
+{
+ "data": "MADE-UP",
+ "case": "D-H34",
+ "run_id": "history-1-D-H34",
+ "meko_conversation_id": "ff50c450345242bda440e73809b1952a",
+ "events": [
+  {
+   "sequence": 1,
+   "role": "historical_reviewer",
+   "kind": "input",
+   "at": "2026-12-31T01:28:43.875532+05:30",
+   "payload": {
+    "line_id": "L2",
+    "order_id": "O-H34",
+    "decision_id": "D-H34",
+    "reason_code": "NOT_RECORDED",
+    "why_outside": null
+   }
+  },
+  {
+   "sequence": 2,
+   "role": "historical_reviewer",
+   "kind": "output",
+   "at": "2026-12-31T01:28:43.875532+05:30",
+   "payload": {
+    "now": {
+     "rule": 7,
+     "action": "RECOMMEND_REVIEW",
+     "reason": "CARRIER_CONFIRMED_LOSS",
+     "explanation": "The carrier confirmed the claimed item lost. ₹7,999 is outstanding, for a person to review.",
+     "amount_paise": 799900,
+     "evidence_ids": [
+      "E-H34-P2-lost",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "data": "MADE-UP",
+    "then": {
+     "rule": 7,
+     "action": "RECOMMEND_REVIEW",
+     "reason": "CARRIER_CONFIRMED_LOSS",
+     "explanation": "The carrier confirmed the claimed item lost. ₹7,999 is outstanding, for a person to review.",
+     "amount_paise": 799900,
+     "evidence_ids": [
+      "E-H34-P2-lost",
+      "P-03@1"
+     ],
+     "policy_version": 1
+    },
+    "cause": "unverified",
+    "group": "unclear",
+    "run_id": "history-1-D-H34",
+    "original": {
+     "outcome": "denied",
+     "decided_at": "2026-11-08T12:00:00+05:30",
+     "reason_code": "NOT_RECORDED"
+    },
+    "reviewed": true,
+    "needs_person": "Needs a person to check: a parcel was reported lost, and why the claim was refused was not recorded.",
+    "original_case": "D-H34",
+    "open_new_review": true
+   }
+  },
+  {
+   "sequence": 3,
+   "role": "auditor",
+   "kind": "input",
+   "at": "2026-12-31T01:37:57.505785+05:30",
+   "payload": {
+    "prompt": "Explain this refund refusal and its re-check to a reader who has two minutes, in at most six short, plain sentences: which item was claimed, what happened to its parcel, why the original refusal was or was not right, and what a person still has to approve. Every sentence must cite the evidence IDs that support it. Use CHECK-THEN and CHECK-NOW for what the rules concluded. State only what the evidence shows, and say when something is unknown.\n\nGroup: unclear. Note: Needs a person to check: a parcel was reported lost, and why the claim was refused was not recorded.\n<evidence>\n{\n \"ORDER-STATUS\": {\n  \"order_status\": \"delivered\",\n  \"denial_reason\": \"NOT_RECORDED\",\n  \"decided_at\": \"2026-11-08T12:00:00+05:30\",\n  \"claimed_line\": \"L2\"\n },\n \"PARCELS\": {\n  \"items\": [\n   {\n    \"line_id\": \"L1\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 499900\n   },\n   {\n    \"line_id\": \"L2\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 799900\n   }\n  ],\n  \"parcels\": [\n   {\n    \"parcel_id\": \"O-H34-P1\",\n    \"line_id\": \"L1\",\n    \"quantity\": 1\n   },\n   {\n    \"parcel_id\": \"O-H34-P2\",\n    \"line_id\": \"L2\",\n    \"quantity\": 1\n   }\n  ]\n },\n \"E-H34-P1-delivered\": {\n  \"source_event_id\": \"E-H34-P1-delivered\",\n  \"parcel_id\": \"O-H34-P1\",\n  \"status\": \"delivered\",\n  \"occurred_at\": \"2026-11-05T14:30:00+05:30\",\n  \"received_at\": \"2026-11-05T14:30:00+05:30\"\n },\n \"E-H34-P2-lost\": {\n  \"source_event_id\": \"E-H34-P2-lost\",\n  \"parcel_id\": \"O-H34-P2\",\n  \"status\": \"lost\",\n  \"occurred_at\": \"2026-11-06T14:30:00+05:30\",\n  \"received_at\": \"2026-11-06T14:30:00+05:30\"\n },\n \"P-03@1\": {\n  \"policy_id\": \"P-03\",\n  \"version\": 1,\n  \"region\": \"IN\",\n  \"effective_from\": \"2026-01-01T00:00:00+05:30\",\n  \"effective_until\": null,\n  \"approved\": true\n },\n \"CHECK-THEN\": {\n  \"rule\": 7,\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"CARRIER_CONFIRMED_LOSS\",\n  \"explanation\": \"The carrier confirmed the claimed item lost. \\u20b97,999 is outstanding, for a person to review.\",\n  \"amount_paise\": 799900,\n  \"evidence_ids\": [\n   \"E-H34-P2-lost\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n },\n \"CHECK-NOW\": {\n  \"rule\": 7,\n  \"action\": \"RECOMMEND_REVIEW\",\n  \"reason\": \"CARRIER_CONFIRMED_LOSS\",\n  \"explanation\": \"The carrier confirmed the claimed item lost. \\u20b97,999 is outstanding, for a person to review.\",\n  \"amount_paise\": 799900,\n  \"evidence_ids\": [\n   \"E-H34-P2-lost\",\n   \"P-03@1\"\n  ],\n  \"policy_version\": 1\n }\n}\n</evidence>"
+   }
+  },
+  {
+   "sequence": 4,
+   "role": "auditor",
+   "kind": "model_call",
+   "at": "2026-12-31T01:38:02.828142+05:30",
+   "payload": {
+    "model": "gemini-3.1-flash-lite",
+    "reply": "{\n  \"statements\": [\n    {\n      \"text\": \"The customer requested a refund for item L2.\",\n      \"evidence_ids\": [\n        \"ORDER-STATUS\"\n      ]\n    },\n    {\n      \"text\": \"The carrier confirmed that the parcel containing this item was lost.\",\n      \"evidence_ids\": [\n        \"E-H34-P2-lost\"\n      ]\n    },\n    {\n      \"text\": \"The reason for the initial refusal of the claim was not recorded.\",\n      \"evidence_ids\": [\n        \"ORDER-STATUS\"\n      ]\n    },\n    {\n      \"text\": \"CHECK-THEN and CHECK-NOW indicate the claim should be reviewed because the loss is confirmed under the current policy.\",\n      \"evidence_ids\": [\n        \"CHECK-THEN\",\n        \"CHECK-NOW\",\n        \"E-H34-P2-lost\",\n        \"P-03@1\"\n      ]\n    },\n    {\n      \"text\": \"A person must now approve the outstanding refund amount of 7,999 rupees.\",\n      \"evidence_ids\": [\n        \"CHECK-NOW\"\n      ]\n    }\n  ]\n}",
+    "usage": {
+     "in": 1090,
+     "out": 278
+    },
+    "attempt": 1
+   }
+  },
+  {
+   "sequence": 5,
+   "role": "auditor",
+   "kind": "output",
+   "at": "2026-12-31T01:38:02.831550+05:30",
+   "payload": {
+    "statements": [
+     {
+      "text": "The customer requested a refund for item L2.",
+      "evidence_ids": [
+       "ORDER-STATUS"
+      ]
+     },
+     {
+      "text": "The carrier confirmed that the parcel containing this item was lost.",
+      "evidence_ids": [
+       "E-H34-P2-lost"
+      ]
+     },
+     {
+      "text": "The reason for the initial refusal of the claim was not recorded.",
+      "evidence_ids": [
+       "ORDER-STATUS"
+      ]
+     },
+     {
+      "text": "CHECK-THEN and CHECK-NOW indicate the claim should be reviewed because the loss is confirmed under the current policy.",
+      "evidence_ids": [
+       "CHECK-THEN",
+       "CHECK-NOW",
+       "E-H34-P2-lost",
+       "P-03@1"
+      ]
+     },
+     {
+      "text": "A person must now approve the outstanding refund amount of 7,999 rupees.",
+      "evidence_ids": [
+       "CHECK-NOW"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
