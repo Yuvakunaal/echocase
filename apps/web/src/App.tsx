@@ -22,6 +22,7 @@ import { CasePage } from "./CasePage"
 import { Impact } from "./Impact"
 import { Lessons } from "./Lessons"
 import { Login } from "./Login"
+import { Logo } from "./Logo"
 import { Replay } from "./Replay"
 import { Report, ReportList } from "./Reports"
 import { Search } from "./Search"
@@ -81,7 +82,11 @@ export default function App() {
     <TooltipProvider>
       <SidebarProvider style={{ "--sidebar-width": "13rem" } as React.CSSProperties}>
         <Sidebar className="print:hidden">
-          <SidebarHeader className="px-4 py-3 text-xl font-semibold">EchoCase</SidebarHeader>
+          <SidebarHeader className="px-4 py-3">
+            <a href="#/" className="flex items-center gap-2.5 text-xl font-semibold tracking-tight">
+              <Logo />EchoCase
+            </a>
+          </SidebarHeader>
           <SidebarContent className="px-2">
             <Menu current={screen.path} />
           </SidebarContent>

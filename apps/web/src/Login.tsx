@@ -2,6 +2,7 @@ import { BookOpen, UserCheck } from "lucide-react"
 import { useState } from "react"
 import { Card } from "@/components/ui/card"
 import { request, type User } from "./api"
+import { Logo } from "./Logo"
 
 const PEOPLE = [
   { id: "reviewer", icon: UserCheck, title: "Support reviewer", text: "Look at appeals and approve or reject them." },
@@ -22,7 +23,9 @@ export function Login({ onUser }: { onUser: (user: User) => void }) {
   return (
     <main className="mx-auto flex min-h-svh max-w-xl flex-col justify-center gap-6 p-6">
       <div>
-        <h1>EchoCase</h1>
+        <h1 className="flex items-center gap-3">
+          <Logo className="size-11" />EchoCase
+        </h1>
         <p className="mt-2">
           A shop refused a customer’s refund. EchoCase checks whether that was a mistake, and a
           person decides what happens next.

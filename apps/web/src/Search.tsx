@@ -1,4 +1,4 @@
-import { BookOpen, FileText, Search as Glass } from "lucide-react"
+import { BookOpen, Command as CommandKey, FileText, Search as Glass } from "lucide-react"
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -43,7 +43,9 @@ export function Search({ user }: { user: User }) {
     <>
       <Button variant="outline" className="h-11" onClick={() => setOpen(true)}>
         <Glass aria-hidden className="size-5" />
-        Search <kbd className="hidden text-xs text-muted-foreground sm:inline">⌘K</kbd>
+        Search <kbd aria-hidden className="hidden h-6 items-center gap-1 rounded-md border bg-card px-1.5 font-sans text-xs font-medium text-muted-foreground sm:inline-flex">
+          <CommandKey className="size-3" />K
+        </kbd>
       </Button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Search" description="Open a case or a lesson">
         <Command>
