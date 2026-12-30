@@ -1,6 +1,6 @@
 # Phase 02 results
 
-Last updated: 30 December 2026.
+Last updated: 30 December 2026. Phase 02 is **complete**.
 
 | Check | Result |
 | --- | --- |
@@ -10,7 +10,7 @@ Last updated: 30 December 2026.
 | Policy P-03 and three orders seeded | Pass: 33 rows, running the seed twice adds nothing |
 | Two fresh builds give the same data | Pass: fingerprint `2693eb4b3957a19e` |
 | Database refuses bad changes | Pass: 9 tests |
-| Delete the test database and rebuild it | Not run, needs the owner's approval |
+| Delete the test spaces and rebuild | Pass: same fingerprint, 9 tests and crash test passed again |
 
 ## Change from the specification
 
