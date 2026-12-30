@@ -115,7 +115,8 @@ def test_nothing_is_published_without_approval(db):
 def test_only_a_policy_owner_can_approve_and_a_no_blocks_publishing(db):
     lesson, store = draft(db), Store()
     with pytest.raises(lessons.Refused):
-        lessons.decide(db, lesson.lesson_id, 1, lesson.content_hash, "agent", "learning_agent", True)
+        lessons.decide(db, lesson.lesson_id, 1, lesson.content_hash, "agent",
+                       "learning_agent", True)
     lessons.decide(db, lesson.lesson_id, 1, lesson.content_hash, "owner", OWNER, False)
     with pytest.raises(lessons.Refused):
         publish(db, lesson, store)
