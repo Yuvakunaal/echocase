@@ -8,3 +8,4 @@ __pycache__/
 node_modules/
 .phase01_state.json
 .pgdata/
+.last_run.json

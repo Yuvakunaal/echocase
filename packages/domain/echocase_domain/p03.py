@@ -95,6 +95,8 @@ class Case:
     replacements: tuple[Replacement, ...] = ()
     chargebacks: tuple[Chargeback, ...] = ()
     policies: tuple[Policy, ...] = ()
+    order_status: str = "unknown"
+    denial_reason: str = "unknown"
 
 
 @dataclass(frozen=True)

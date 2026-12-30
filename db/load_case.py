@@ -19,7 +19,8 @@ def load_case(connection: Connection, merchant_id: str, decision_id: str) -> Cas
             return cursor.execute(query, (merchant_id, *args)).fetchall()
 
     found = rows(
-        "SELECT d.order_id, d.line_id, d.decided_at, o.region, o.currency, o.paid_paise "
+        "SELECT d.order_id, d.line_id, d.decided_at, d.reason_code, "
+        "o.region, o.currency, o.paid_paise, o.status "
         "FROM decisions d JOIN orders o USING (merchant_id, order_id) "
         "WHERE d.merchant_id = %s AND d.decision_id = %s", decision_id)
     if len(found) != 1:
@@ -38,6 +39,8 @@ def load_case(connection: Connection, merchant_id: str, decision_id: str) -> Cas
         currency=decision["currency"],
         order_paid_paise=decision["paid_paise"],
         decided_at=decision["decided_at"],
+        order_status=decision["status"],
+        denial_reason=decision["reason_code"],
         items=tuple(Item(**i) for i in items),
         allocations=tuple(Allocation(**a) for a in rows(
             "SELECT parcel_id, line_id, quantity FROM shipment_allocations "
