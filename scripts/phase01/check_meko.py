@@ -3,6 +3,7 @@
 tools  list Meko's commands (no data is read or written)
 write  save one test note
 read   read the note back in a fresh run
+promote <memory id>  publish one practice note to shared knowledge (cannot be undone)
 """
 
 import asyncio
@@ -111,6 +112,16 @@ async def read(session: ClientSession) -> None:
     print("PASS: the same text came back")
 
 
+async def promote(session: ClientSession) -> None:
+    state = json.loads(STATE.read_text())
+    datapack, conversation_id = await open_practice(session, state["conversation_id"])
+    reply = await call(session, "memory_promote", {
+        "memory_ids": [sys.argv[2]], "datapack_id": datapack,
+        "conversation_id": conversation_id, "agent_id": AGENT_ID,
+    })
+    print("reply:", redact(json.dumps(reply))[:800])
+
+
 async def main(command: str) -> None:
     require("MEKO_API_KEY", *(() if command == "tools" else ("MEKO_PRACTICE_DATAPACK_ID",)))
     headers = {
@@ -121,7 +132,8 @@ async def main(command: str) -> None:
         async with streamable_http_client(URL, http_client=http) as (incoming, outgoing):
             async with ClientSession(incoming, outgoing) as session:
                 await session.initialize()
-                await {"tools": tools, "write": write, "read": read}[command](session)
+                commands = {"tools": tools, "write": write, "read": read, "promote": promote}
+                await commands[command](session)
 
 
 def leaves(error: BaseException) -> list[BaseException]:
@@ -131,7 +143,8 @@ def leaves(error: BaseException) -> list[BaseException]:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in ("tools", "write", "read"):
+    expected = {"tools": 2, "write": 2, "read": 2, "promote": 3}
+    if len(sys.argv) < 2 or expected.get(sys.argv[1]) != len(sys.argv):
         sys.exit(__doc__)
     try:
         asyncio.run(main(sys.argv[1]))

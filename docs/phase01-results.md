@@ -13,7 +13,7 @@ Last updated: 30 December 2026. Phase 01 is **not finished**.
 | 7 | Connect to Meko over MCP | Pass: 49 tools listed |
 | 8 | Write and read a test note | Pass: one note saved, read back in a fresh run |
 | 9 | Inspect a trace, look for export | Pass: trace seen, JSON downloaded from the portal |
-| 10 | Sharing and publishing test | Half done: a second account (Viewer) sees 0 memories before publishing. Publishing not run |
+| 10 | Sharing and publishing test | Before publishing: second account (Viewer) saw 0 memories. Note published over MCP. Second account's view after publishing not yet checked |
 | 11 | Record remaining quotas | Not done |
 
 ## How to run
@@ -46,4 +46,4 @@ uv run python scripts/phase01/check_meko.py read
 - The export holds the account owner's name and email. Redact before saving any
   trace in this repository.
 - Export was done by hand. Downloading traces from code has not been checked.
-
+- Publishing works from code (`memory_promote`), not only from the portal.
