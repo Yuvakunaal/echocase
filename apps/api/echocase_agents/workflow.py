@@ -6,7 +6,7 @@ The AI only proposes. The amount and action always come from the P-03 rules.
 import json
 import operator
 from contextlib import contextmanager
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Annotated, TypedDict
 
 import psycopg
@@ -45,12 +45,17 @@ class State(TypedDict, total=False):
     lesson: dict | None
     problems: list[str]
     status: str
+    drafted_on: str
 
 
 TASKS = {
     "investigator": (
         "Compare the recorded refusal with the parcel records of the claimed line. Name the "
-        "mistake the refusal made, list missing facts and cite the evidence."),
+        "mistake the refusal made, list missing facts and cite the evidence. Mistake labels: "
+        "ORDER_STATUS_USED_FOR_ITEM = the whole order's status was used instead of the claimed "
+        "item's parcel; IN_TRANSIT_TREATED_AS_DELIVERED = the claimed parcel only has an "
+        "in-transit scan; REFUND_IGNORED = an earlier refund was not considered; NONE = the "
+        "refusal was sound; UNCERTAIN = you cannot tell."),
     "policy_analyst": (
         "Say which policy and version covers the original decision, and which rule numbers "
         "apply now: 1 not linked, 2 no single policy, 3 unsettled money records, 4 nothing "
@@ -61,6 +66,20 @@ TASKS = {
         "where the challenge results show that another rule blocks or holds the case. Never "
         "include names, order, parcel or record numbers, or amounts in the title or rule."),
 }
+
+
+def supported(mistake: Mistake, case: p03.Case) -> None:
+    """Refuse a mistake label that the records do not back up."""
+    mine = {a.parcel_id for a in case.allocations if a.line_id == case.line_id}
+    scans = {e.status for e in case.events if e.parcel_id in mine}
+    backed = {
+        Mistake.ORDER_STATUS_USED_FOR_ITEM:
+            case.denial_reason == "ORDER_STATUS_DELIVERED" and "delivered" not in scans,
+        Mistake.IN_TRANSIT_TREATED_AS_DELIVERED: scans == {"in_transit"},
+        Mistake.REFUND_IGNORED: any(r.line_id == case.line_id for r in case.refunds),
+    }
+    if not backed.get(mistake, True):
+        raise ValueError(f"The records do not support the label {mistake}")
 
 
 def build_graph(model, diary, saver):
@@ -105,8 +124,9 @@ def build_graph(model, diary, saver):
 
     def investigator(state: State) -> dict:
         records = evidence(thaw(state["case"]))
-        answer = ask(state, "investigator", Investigation, records)
-        unsure = answer.uncertain or answer.mistake is Mistake.UNCERTAIN
+        answer = ask(state, "investigator", Investigation, records,
+                     check=lambda a: supported(a.mistake, thaw(state["case"])))
+        unsure = answer.uncertain or answer.mistake in (Mistake.UNCERTAIN, Mistake.NONE)
         out = {
             "investigation": answer.model_dump(mode="json"),
             "handoffs": [handoff(state, "investigator", answer.evidence_ids, records,
@@ -165,7 +185,8 @@ def build_graph(model, diary, saver):
         lesson = draft.model_dump(mode="json")
         lesson.update(
             version=1, state="DRAFT",
-            expires_on=str((case.decided_at + timedelta(days=draft.expires_after_days)).date()),
+            expires_on=str(date.fromisoformat(state["drafted_on"])
+                           + timedelta(days=draft.expires_after_days)),
         )
         out = {
             "lesson": lesson, "challenge": rows, "problems": problems,
@@ -215,6 +236,7 @@ def investigate_case(case: p03.Case, ticket: str, model, diary, saver,
         start = {
             "case": freeze(case), "ticket": ticket, "case_id": case_id, "run_id": run_id,
             "decision": {"action": str(truth.action), "amount_paise": truth.amount_paise},
-            "handoffs": [], "lesson": None, "problems": [], "status": "running",
+            "drafted_on": str(date.today()), "handoffs": [], "lesson": None,
+            "problems": [], "status": "running",
         }
     return graph.invoke(start, config, durability="sync")

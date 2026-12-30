@@ -54,6 +54,8 @@ def priya(**changes) -> Case:
         allocations=(Allocation("S-1", "L1", 1), Allocation("S-2", "L2", 1)),
         events=(event("S-1", "delivered", 5), event("S-2", "lost")),
         policies=(P03_V1,),
+        order_status="delivered",
+        denial_reason="ORDER_STATUS_DELIVERED",
     )
     return replace(case, **changes)
 

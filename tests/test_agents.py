@@ -193,3 +193,22 @@ def test_diary_rows_cannot_be_changed():
         with pytest.raises(psycopg.errors.RaiseException):
             connection.execute("UPDATE run_events SET kind = 'x'")
         connection.rollback()
+
+
+@pytest.mark.parametrize("label", ["IN_TRANSIT_TREATED_AS_DELIVERED", "REFUND_IGNORED"])
+def test_mistake_label_the_records_do_not_support_is_refused(label):
+    # Section 16: only verified checks can support a statement. Seen in the first real run.
+    wrong = {**INVESTIGATION, "mistake": label}
+    model = fake(investigator=[wrong, INVESTIGATION])
+    diary = MemoryDiary()
+    assert run(model, diary=diary)["investigation"]["mistake"] == "ORDER_STATUS_USED_FOR_ITEM"
+    assert any(e["kind"] == "invalid" for e in diary.events)
+    with pytest.raises(HandoffError):
+        run(fake(investigator=[wrong, wrong]))
+
+
+def test_lesson_expiry_counts_from_the_day_it_is_drafted():
+    from datetime import date, timedelta
+
+    lesson = run(fake())["lesson"]
+    assert lesson["expires_on"] == str(date.today() + timedelta(days=180))
