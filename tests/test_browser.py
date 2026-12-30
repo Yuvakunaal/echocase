@@ -172,3 +172,17 @@ def test_a_reviewer_runs_an_investigation_with_the_keyboard_only(page, site):
     page.keyboard.press("Enter")
     expect(page.get_by_text("A new draft lesson passed the checks.")).to_be_visible()
     expect(page.get_by_text("Gemini requests used: 3")).to_be_visible()
+
+
+def test_the_original_records_can_be_read_in_full(page, site):
+    address, _ = site
+    sign_in(page, address, "Support reviewer")
+    page.goto(f"{address}/#/appeals/D-104")
+    button = page.get_by_role("button", name="Show the original records")
+    for _ in range(2):  # the first time, and again after closing
+        button.click()
+        box = page.locator("[data-slot=accordion-content]")
+        page.wait_for_timeout(600)  # let it finish opening
+        assert box.evaluate("e => e.scrollHeight <= e.clientHeight && e.clientHeight > 40")
+        button.click()
+        page.wait_for_timeout(600)
