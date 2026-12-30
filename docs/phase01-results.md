@@ -13,7 +13,7 @@ Last updated: 30 December 2026. Phase 01 is **not finished**.
 | 7 | Connect to Meko over MCP | Pass: 49 tools listed |
 | 8 | Write and read a test note | Pass: one note saved, read back in a fresh run |
 | 9 | Inspect a trace, look for export | Pass: trace seen, JSON downloaded from the portal |
-| 10 | Sharing and publishing test | Not run (needs a second account) |
+| 10 | Sharing and publishing test | Half done: a second account (Viewer) sees 0 memories before publishing. Publishing not run |
 | 11 | Record remaining quotas | Not done |
 
 ## How to run
