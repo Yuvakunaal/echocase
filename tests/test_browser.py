@@ -43,7 +43,8 @@ def site(prepared):  # noqa: F811
     pnpm = shutil.which("pnpm")
     if not pnpm:
         pytest.skip("pnpm is not installed")
-    subprocess.run([pnpm, "build"], cwd=WEB, check=True, capture_output=True)
+    for step in (["install", "--frozen-lockfile"], ["build"]):  # a fresh copy has neither
+        subprocess.run([pnpm, *step], cwd=WEB, check=True, capture_output=True)
     shop = f"m-ui-{uuid.uuid4().hex[:8]}"
     copy_case(shop)
     content = {**CONTENT, "version": 1, "expires_on": str(date.today() + timedelta(days=90))}
