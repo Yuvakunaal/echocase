@@ -104,14 +104,15 @@ class MekoAccount:
         """Ways a second account might read the draft or the lesson."""
         yield "shared list", self.shared_texts
         yield "search", lambda: self.use(
-            "context_search", query="refund lesson for orders with several parcels")
+            "context_search", query="refund lesson for orders with several parcels",
+            agent_id=draft_agent)
         yield "draft note by its ID", lambda: self.use(
             "memory_get_by_id", memory_id=draft_memory, agent_id=draft_agent)
         yield "draft conversation by its ID", lambda: self.call(
             "conversation_get", conversation_id=draft_conversation,
-            datapack_id=self.datapack_id, include_messages=True)
+            datapack_id=self.datapack_id, agent_id=draft_agent, include_messages=True)
         yield "conversation list", lambda: self.call(
-            "conversation_list", datapack_id=self.datapack_id,
+            "conversation_list", datapack_id=self.datapack_id, agent_id=draft_agent,
             conversation_id=self.conversation)
 
 
