@@ -6,7 +6,8 @@
   lesson, a restart after approval and concurrent approvals are covered by tests. The disconnected
   stream check does not apply (no live updates). The independent two-minute review is still to do.
 
-- **Clean install from a fresh copy:** all 198 tests passed and the app started with 3 appeals,
+- **Clean install from a fresh copy:** all 224 tests pass on a brand-new database (latest run,
+  31 December 2026). The first clean install also started the app with 3 appeals,
   36 replayed cases, a lesson waiting for approval and 10 reports. It found one fault (the browser
   tests built the page before installing it), now fixed.
 - **Access:** other websites are refused, every screen's data needs a sign-in, a reviewer cannot
@@ -23,7 +24,7 @@ person has not yet installed it or tried the two-minute test.
 
 ## Run investigation button
 
-Added after the checks above. 206 tests pass with a pretend AI, including a keyboard-only run in
+Added after the checks above. All 224 tests pass with a pretend AI, including a keyboard-only run in
 Google Chrome. It has not yet been run against real Gemini from the screen.
 
 ## Lesson measurement (made-up data)
