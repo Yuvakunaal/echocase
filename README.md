@@ -4,7 +4,8 @@ One customer proves a refund denial was wrong. EchoCase helps a support team fin
 other customers affected by the same mistake. All data is made up. No money moves.
 
 Read [how it works](docs/how-it-works.md), the [known limits](docs/limits.md), an
-[example report](docs/reports/H02.md) and the [specification](docs/EchoCase.md).
+[example report](docs/reports/H02.md), the
+[measured results](docs/measurement.md) and the [specification](docs/EchoCase.md).
 
 ## Start the app
 
@@ -62,3 +63,7 @@ Google Chrome and are skipped without it.
 The fingerprint of a freshly seeded database is `2693eb4b3957a19e`.
 
 Stop the database with `uv run python scripts/local_db.py stop`.
+
+## Licence
+
+[MIT](LICENSE)
