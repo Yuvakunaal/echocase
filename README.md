@@ -45,7 +45,7 @@ Meko.** Separate commands do (`scripts/transfer.py`, `scripts/review_history.py`
 ```mermaid
 flowchart LR
     A["First account<br/>EchoCase commands"]
-    P[("echocase-private-practice<br/>PRIVATE<br/>10 past-case traces")]
+    P[("echocase-private-practice<br/>PRIVATE<br/>10 past-case traces<br/>and the D-104 investigation")]
     G{"Policy owner<br/>approves the exact text"}
     S[("echocase-shared-practice<br/>SHARED<br/>the approved lesson only")]
     B["Second account<br/>Viewer, fresh agent"]
@@ -60,7 +60,7 @@ flowchart LR
 
 | Datapack | What we stored there | Second account |
 | --- | --- | --- |
-| `echocase-private-practice` | Agent conversations for 10 reviewed past cases | No access |
+| `echocase-private-practice` | Agent conversations for 10 reviewed past cases; the D-104 investigation and its draft note | No access |
 | `echocase-shared-practice` | One approved lesson (L-07, version 2) | Can read (Viewer) |
 | `echocase-practice` | Old test notes, including one private draft note | Viewer |
 
@@ -88,8 +88,9 @@ the second account. We moved drafts to a private datapack and deleted that conve
 - Only tested with a pretend Meko: restart during publication, and expired, withdrawn or edited
   lessons.
 - The second account's agent ran on the same Mac and checked the same database.
-- The agents' lesson-drafting conversation has not been saved to the private datapack since the
-  move. The command for it was last changed without a run against real Meko.
+- The D-104 investigation was saved to the private datapack afterwards, from records on this
+  computer, not while the agents ran: 5 finished steps and 1 draft note (labelled "not approved",
+  as it was then). The second account was refused both the conversation and the note.
 - The rule "only approved lessons in the shared datapack" is enforced by our programs, not by Meko.
 
 ## Measured results (made-up data)
