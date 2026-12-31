@@ -16,8 +16,7 @@ from fastapi.testclient import TestClient
 
 from tests.test_agents import URL
 from tests.test_api import client_on, sign_in
-from tests.test_history import KEY
-from tests.test_history import URL as HISTORY_URL
+from tests.test_history import KEY, history_url
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = json.loads((ROOT / "fixtures/saved_lesson.json").read_text())["content"]
@@ -39,7 +38,7 @@ def app_on(url, **options):
 @pytest.fixture
 def history():
     batch = f"test-{uuid.uuid4().hex[:8]}"
-    client, connection = app_on(HISTORY_URL, batch=batch)
+    client, connection = app_on(history_url(), batch=batch)
     yield client, connection, batch
     connection.rollback()
     connection.close()

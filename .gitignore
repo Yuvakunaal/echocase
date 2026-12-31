@@ -10,3 +10,4 @@ node_modules/
 .pgdata/
 .last_run.json
 .measurement_answers.json
+.meko_draft.json

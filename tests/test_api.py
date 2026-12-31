@@ -11,7 +11,7 @@ from echocase_api.app import create_app
 from fastapi.testclient import TestClient
 
 from tests.test_agents import URL
-from tests.test_history import URL as HISTORY_URL
+from tests.test_history import history_url
 
 
 def client_on(url):
@@ -125,7 +125,7 @@ def test_already_refunded_and_in_transit_offer_no_approval(api):
 
 def test_a_case_outside_the_review_can_still_be_decided_on_screen():
     """The H37 gap: a person had nowhere to act."""
-    client, connection = client_on(HISTORY_URL)
+    client, connection = client_on(history_url())
     try:
         case = view(client, "D-H37")
         assert case["needs_person"] and case["allowed_actions"] == ["approve", "reject"]

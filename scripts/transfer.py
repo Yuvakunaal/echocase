@@ -3,15 +3,20 @@
 echocase-private-practice holds drafts and traces. Only an approved lesson goes into
 echocase-shared-practice. echocase-practice is the old area the second account can still read.
 
-prepare                put the drafted lesson in the register   (no Gemini, no Meko)
+prepare [run id]       put a drafted lesson in the register     (no Gemini, no Meko)
+                       with no run id: keep the one already there, else use your latest
+                       drafted run, else the saved example lesson
 show                   print the exact text and its check code  (no Gemini, no Meko)
 check                  what can the second account see?         (about 28 Meko calls)
+                       needs the draft that scripts/record_to_meko.py saved to Meko
 approve <check code>   record the policy owner's yes            (no Gemini, no Meko)
 publish                publish the approved text                (about 9 Meko calls)
 fresh                  second account uses it on two cases      (2 Meko calls, 2 Gemini)
 """
 
+import json
 import os
+import subprocess
 import sys
 import uuid
 from contextlib import contextmanager
@@ -27,16 +32,15 @@ from db.load_case import load_case  # noqa: E402
 from echocase_agents import lessons  # noqa: E402
 from echocase_agents.diary import PostgresDiary  # noqa: E402
 from echocase_agents.fresh import apply_lessons  # noqa: E402
-from echocase_agents.meko import account  # noqa: E402
+from echocase_agents.meko import account, records  # noqa: E402
 from echocase_agents.model import GeminiModel  # noqa: E402
 from echocase_agents.publish import isolation_report, publish_lesson  # noqa: E402
 from echocase_agents.workflow import postgres_saver  # noqa: E402
 
-LESSON_ID, RUN_ID = "L-07", "run-ebded440"
-# What Phase 04 saved in the practice datapack
-DRAFT_MEMORY = "3ce6f59a-46c6-4e97-8e5a-d345ddbad146"
-DRAFT_CONVERSATION = "ded8b85edd814c83bcecaa77b371edce"
-DRAFT_AGENT = "echocase-phase04"
+LESSON_ID = "L-07"
+EXAMPLE = ROOT / "fixtures" / "saved_lesson.json"
+# Where record_to_meko.py notes which private draft the second account must not see.
+DRAFT_FILE = ROOT / ".meko_draft.json"
 SECRETS = ("MEKO_API_KEY", "MEKO_VIEWER_API_KEY", "GEMINI_API_KEY")
 
 
@@ -75,17 +79,65 @@ def require_datapack(meko, name: str, grant: str) -> dict:
 
 
 def latest(db) -> lessons.Lesson:
+    version = registered(db)
+    return lessons.find(db, LESSON_ID, version) if version else sys.exit("Run 'prepare' first")
+
+
+def from_run(db, run_id: str) -> tuple[dict, int, str]:
+    out = {e["role"]: e["payload"] for e in PostgresDiary(db).read(run_id) if e["kind"] == "output"}
+    step = out.get("learning_agent")  # the last one wins
+    if not step or step["status"] != "drafted":
+        sys.exit(f"Run {run_id} has no drafted lesson on this computer")
+    return step["lesson"], out["policy_analyst"]["policy"]["policy_version"], run_id
+
+
+def own_latest_run(db) -> str | None:
+    row = db.execute(
+        "SELECT run_id FROM run_events WHERE role = 'learning_agent' AND kind = 'output' "
+        "AND payload->>'status' = 'drafted' ORDER BY created_at DESC, sequence DESC LIMIT 1"
+    ).fetchone()
+    return row[0] if row else None
+
+
+def registered(db) -> int:
     row = db.execute("SELECT max(version) FROM lessons WHERE lesson_id = %s",
                      (LESSON_ID,)).fetchone()
-    return lessons.find(db, LESSON_ID, row[0]) if row[0] else sys.exit("Run 'prepare' first")
+    return row[0] or 0
 
 
-def prepare(db, log) -> None:
-    out = {e["role"]: e["payload"] for e in PostgresDiary(db).read(RUN_ID) if e["kind"] == "output"}
-    step = out["learning_agent"]  # the last one wins: version 2
-    lessons.save_draft(db, LESSON_ID, step["lesson"], run_id=RUN_ID, status=step["status"],
-                       policy_version=out["policy_analyst"]["policy"]["policy_version"])
+def prepare(db, log, run_id: str | None = None) -> None:
+    """A lesson already in the register is only replaced when you name a run."""
+    newest = registered(db)
+    if run_id or not newest:
+        if run_id := run_id or own_latest_run(db):
+            content, policy_version, source = from_run(db, run_id)
+        else:
+            saved = json.loads(EXAMPLE.read_text())
+            content, policy_version = saved["content"], saved["policy_version"]
+            source = saved["run_id"]
+        existing = lessons.find(db, LESSON_ID, content["version"])
+        text = lessons.render(LESSON_ID, content, policy_version, source)
+        if existing and existing.content_hash != lessons.digest(text):
+            content = {**content, "version": newest + 1}  # a saved version never changes
+        lessons.save_draft(db, LESSON_ID, content, run_id=source, status="drafted",
+                           policy_version=policy_version)
     show(db, log)
+
+
+def save_draft_ids(reply, conversation: str, agent: str) -> None:
+    made = records(reply)
+    if not made:
+        raise RuntimeError("Meko did not return an id for the draft note")
+    DRAFT_FILE.write_text(json.dumps(
+        {"memory_id": made[0]["id"], "conversation_id": conversation, "agent_id": agent}))
+
+
+def saved_draft() -> tuple[str, str, str]:
+    if not DRAFT_FILE.exists():
+        sys.exit("There is no saved draft to look for. Run scripts/record_to_meko.py first: it "
+                 "saves a draft to the private datapack and notes its ids for this check.")
+    saved = json.loads(DRAFT_FILE.read_text())
+    return saved["memory_id"], saved["conversation_id"], saved["agent_id"]
 
 
 def show(db, log) -> None:
@@ -96,8 +148,9 @@ def show(db, log) -> None:
 
 
 def check(db, log) -> None:
+    draft = saved_draft()  # before any Meko call
+    _, draft_conversation, draft_agent = draft
     lesson = latest(db)
-    draft = (DRAFT_MEMORY, DRAFT_CONVERSATION, DRAFT_AGENT)
     for name in (PRIVATE, OLD, SHARED):
         with signed_in("MEKO_VIEWER_API_KEY", name, log, db) as viewer:
             record = viewer.datapack()
@@ -108,8 +161,8 @@ def check(db, log) -> None:
                 print(f"  {probe}: {outcome}")
             if name == SHARED:
                 try:
-                    viewer.call("conversation_get", conversation_id=DRAFT_CONVERSATION,
-                                agent_id=DRAFT_AGENT, include_messages=True)
+                    viewer.call("conversation_get", conversation_id=draft_conversation,
+                                agent_id=draft_agent, include_messages=True)
                     print("  draft conversation by ID, no datapack named: SEEN")
                 except RuntimeError as error:
                     print(f"  draft conversation by ID, no datapack named: refused: {error}")
@@ -166,15 +219,26 @@ def leaves(error: BaseException) -> list[BaseException]:
     return [error]
 
 
+def create_tables() -> None:
+    folders = (ROOT, ROOT / "packages" / "domain", ROOT / "apps" / "api")
+    env = os.environ | {"PYTHONPATH": os.pathsep.join(str(f) for f in folders)}
+    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=ROOT, env=env,
+                   check=True, capture_output=True)
+
+
 def main() -> None:
     load_dotenv(ROOT / ".env")
     commands = {"prepare": prepare, "show": show, "check": check, "approve": approve,
                 "publish": publish, "fresh": fresh}
     args = sys.argv[1:]
-    if not args or args[0] not in commands or len(args) != (2 if args[0] == "approve" else 1):
+    allowed = {"approve": (2,), "prepare": (1, 2)}
+    if not args or args[0] not in commands or len(args) not in allowed.get(args[0], (1,)):
         sys.exit(__doc__)
     log: list[str] = []
     try:
+        need("DATABASE_URL")
+        if args[0] == "prepare":
+            create_tables()  # so a fresh clone works
         with psycopg.connect(need("DATABASE_URL")) as db:
             commands[args[0]](db, log, *args[1:])
     except Exception as error:

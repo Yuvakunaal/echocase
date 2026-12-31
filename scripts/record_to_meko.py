@@ -12,8 +12,8 @@ from pathlib import Path
 import psycopg
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "scripts" / "phase01"), str(ROOT / "apps" / "api"),
-                str(ROOT / "packages" / "domain")]
+sys.path[:0] = [str(ROOT / "scripts"), str(ROOT / "scripts" / "phase01"),
+                str(ROOT / "apps" / "api"), str(ROOT / "packages" / "domain")]
 
 import httpx2  # noqa: E402
 from check_meko import URL, call, find_record  # noqa: E402
@@ -22,6 +22,7 @@ from echocase_agents.diary import PostgresDiary  # noqa: E402
 from echocase_agents.meko import drafts_allowed  # noqa: E402
 from mcp import ClientSession  # noqa: E402
 from mcp.client.streamable_http import streamable_http_client  # noqa: E402
+from transfer import save_draft_ids  # noqa: E402
 
 AGENT = "echocase-phase04"
 
@@ -61,6 +62,7 @@ async def record(session: ClientSession) -> None:
                 f"Excluded: {', '.join(lesson['exclusions'])}. Review by {lesson['expires_on']}.",
     })
     print("memory:", redact(json.dumps(reply))[:300])
+    save_draft_ids(reply, conversation, AGENT)
     print("conversation_id:", conversation)
 
 

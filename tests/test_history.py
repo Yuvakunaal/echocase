@@ -24,6 +24,13 @@ SHOP = "m-history"
 URL = "postgresql://echocase@127.0.0.1:55432/echocase_history_test?sslmode=disable"
 
 
+def history_url() -> str:
+    """The history database with the past cases loaded, for tests in other files."""
+    with psycopg.connect(URL) as connection:
+        load_history(connection)
+    return URL
+
+
 @pytest.fixture(scope="module")
 def db():
     with psycopg.connect(URL) as connection:

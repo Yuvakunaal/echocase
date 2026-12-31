@@ -23,3 +23,7 @@ All data is made up. No money moves.
 | Made-up data and expected answers | `fixtures`, `db` |
 | Tests | `tests` |
 | Reports and traces from real runs | `docs/reports`, `docs/traces` |
+
+In `docs/traces`, `H..` files are the past-case reviews. `investigation-D-104.json` is the agents'
+investigation and `second-account-O-10*.json` is the second account using the lesson. Each names,
+for every role and step, whether Gemini or the rules produced it.

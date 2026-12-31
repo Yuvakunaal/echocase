@@ -1,0 +1,56 @@
+{
+ "data": "MADE-UP",
+ "what": "The second account's agent using the lesson on order O-105",
+ "run_id": "fresh-O-105-a4f83a",
+ "roles": {
+  "fresh_agent": {
+   "used": "rules decide the action; Gemini gives an opinion on the lesson",
+   "gemini_requests_saved": 1
+  }
+ },
+ "note": "Built from saved records. A request that failed at Gemini left no record.",
+ "events": [
+  {
+   "sequence": 1,
+   "role": "fresh_agent",
+   "kind": "input",
+   "at": "2026-12-31T01:13:52.755142+05:30",
+   "by": "program: what this step was given",
+   "payload": {
+    "prompt": "A reviewed lesson was retrieved from shared memory. Say whether it applies to the claimed line in this case, taking its exclusions into account, and cite evidence.\n\n<lesson>\n{\"lesson_id\": \"L-07\", \"version\": 2, \"title\": \"Verify Parcel-Level Status Before Denying Delivery Claims\", \"rule\": \"When an order contains multiple parcels, ensure that the refund decision is determined by the status of the specific parcel associated with the claimed line item. Do not use the overall order status if the specific parcel containing the claimed item has a confirmed loss event, provided no other rules block or hold the claim.\", \"policy\": \"P-03\", \"policy_version\": 1, \"requires_multiple_parcels\": true, \"exclusions\": [\"OPEN_REPLACEMENT\", \"CONFLICTING_EVIDENCE\", \"PREVIOUS_SETTLEMENT\", \"PENDING_REFUND\"], \"expires_on\": \"2027-03-30\", \"evidence_reference\": \"EV-fa54efd39a95\"}\n</lesson>\n\n<evidence>\n{\n \"ORDER-STATUS\": {\n  \"order_status\": \"delivered\",\n  \"denial_reason\": \"ORDER_STATUS_DELIVERED\",\n  \"decided_at\": \"2026-11-08T12:00:00+05:30\",\n  \"claimed_line\": \"L2\"\n },\n \"PARCELS\": {\n  \"items\": [\n   {\n    \"line_id\": \"L1\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 499900\n   },\n   {\n    \"line_id\": \"L2\",\n    \"quantity\": 1,\n    \"allocated_paid_paise\": 799900\n   }\n  ],\n  \"parcels\": [\n   {\n    \"parcel_id\": \"O-105-S-1\",\n    \"line_id\": \"L1\",\n    \"quantity\": 1\n   },\n   {\n    \"parcel_id\": \"O-105-S-2\",\n    \"line_id\": \"L2\",\n    \"quantity\": 1\n   }\n  ]\n },\n \"E-O-105-1-delivered\": {\n  \"source_event_id\": \"E-O-105-1-delivered\",\n  \"parcel_id\": \"O-105-S-1\",\n  \"status\": \"delivered\",\n  \"occurred_at\": \"2026-11-05T14:30:00+05:30\",\n  \"received_at\": \"2026-11-05T14:35:00+05:30\"\n },\n \"E-O-105-2-lost\": {\n  \"source_event_id\": \"E-O-105-2-lost\",\n  \"parcel_id\": \"O-105-S-2\",\n  \"status\": \"lost\",\n  \"occurred_at\": \"2026-11-06T15:30:00+05:30\",\n  \"received_at\": \"2026-11-06T15:40:00+05:30\"\n },\n \"R-105-L2\": {\n  \"idempotency_key\": \"R-105-L2\",\n  \"line_id\": \"L2\",\n  \"units\": 1,\n  \"status\": \"settled\",\n  \"amount_paise\": 799900,\n  \"recorded_at\": \"2026-11-07T17:30:00+05:30\"\n },\n \"P-03@1\": {\n  \"policy_id\": \"P-03\",\n  \"version\": 1,\n  \"region\": \"IN\",\n  \"effective_from\": \"2026-01-01T00:00:00+05:30\",\n  \"effective_until\": null,\n  \"approved\": true\n }\n}\n</evidence>"
+   }
+  },
+  {
+   "sequence": 2,
+   "role": "fresh_agent",
+   "kind": "model_call",
+   "at": "2026-12-31T01:13:57.073552+05:30",
+   "by": "Gemini (gemini-3.1-flash-lite)",
+   "payload": {
+    "model": "gemini-3.1-flash-lite",
+    "reply": "{\n  \"lesson_applies\": false,\n  \"reason\": \"The claim is excluded under PREVIOUS_SETTLEMENT because there is already a settled refund record for line L2 as indicated in evidence R-105-L2.\",\n  \"evidence_ids\": [\n    \"R-105-L2\"\n  ]\n}",
+    "usage": {
+     "in": 1042,
+     "out": 78
+    }
+   }
+  },
+  {
+   "sequence": 3,
+   "role": "fresh_agent",
+   "kind": "output",
+   "at": "2026-12-31T01:13:57.076485+05:30",
+   "by": "rules (action and amount), beside Gemini's opinion",
+   "payload": {
+    "rule": 4,
+    "action": "BLOCK_DUPLICATE",
+    "lesson": "L-07 v2",
+    "ignored": [],
+    "ai_agreed": true,
+    "ai_reason": "The claim is excluded under PREVIOUS_SETTLEMENT because there is already a settled refund record for line L2 as indicated in evidence R-105-L2.",
+    "amount_paise": 0,
+    "lesson_applies": false
+   }
+  }
+ ]
+}

@@ -22,6 +22,22 @@ DATABASES = ("echocase", "echocase_test", "echocase_history_test",
              "echocase_release_test")
 
 
+# en_US if this computer has it; otherwise another UTF-8 locale, or the one every system has.
+LOCALES = ("en_US.UTF-8", "en_US.utf8", "C.UTF-8", "C.utf8")
+
+
+def pick_locale(installed: set[str]) -> str:
+    return next((name for name in LOCALES if name in installed), "C")
+
+
+def installed_locales() -> set[str]:
+    try:
+        done = subprocess.run(["locale", "-a"], capture_output=True, text=True, check=False)
+    except OSError:
+        return set()
+    return set(done.stdout.split())
+
+
 def url(database: str) -> str:
     return f"postgresql://{USER}@127.0.0.1:{PORT}/{database}?sslmode=disable"
 
@@ -30,7 +46,7 @@ def pg(tool: str, *args: str) -> int:
     path = shutil.which(tool)
     if not path:
         sys.exit(f"'{tool}' not found. Install PostgreSQL 14 or newer first.")
-    env = {"LC_ALL": "en_US.UTF-8", "PATH": f"{Path(path).parent}:/usr/bin:/bin"}
+    env = {"LC_ALL": pick_locale(installed_locales()), "PATH": f"{Path(path).parent}:/usr/bin:/bin"}
     return subprocess.run([path, *args], env=env, check=False).returncode
 
 
